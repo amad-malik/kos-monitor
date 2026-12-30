@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4
+
+- A disk that is almost full is said on the computer's card, instead of OK: **Disk almost full**, with its name and what is free. Yellow at or below the limit in the settings (10% free), red below 5%. The line in the status bar says the same.
+
 ## 0.1.3
 
 - The switch for the disks of a server is gone again. The disks come from the plugin on the server itself, with KOS 0.2.29. An automation that 0.1.2 put on a server is taken away by itself.

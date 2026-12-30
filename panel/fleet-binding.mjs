@@ -719,7 +719,15 @@ function ambiguousNames(remotes) {
 const BIDI_CONTROLS = /[؜‎‏‪-‮⁦-⁩]/g
 const plainText = (value) => String(value).replace(BIDI_CONTROLS, '�')
 
+const HEALTH_RANK = ['unknown', 'ok', 'busy', 'strained', 'critical']
+/** The disk that is almost full, from the worker (src/disk-monitor.ts fullestDisk); null when none is. */
+function diskFullOf(disk) {
+  if (!disk || typeof disk.name !== 'string' || typeof disk.free !== 'string') return null
+  return { level: disk.red === true ? 'critical' : 'busy', text: t('disk.fullLine', { name: plainText(disk.name).slice(0, 54), free: plainText(disk.free).slice(0, 16) }) }
+}
+
 function localTag(platform) {
+
   if (platform === 'darwin') return t('bind.tagThisMac')
   if (platform === 'win32') return t('bind.tagThisPc')
   return t('bind.tagThisMachine')
@@ -1107,7 +1115,11 @@ function toMachine(m, thresholds, now, context) {
   const seen = [m.lastSeenAt, newestCpu?.t, newestMem?.t].filter(finite)
   const lost = local ? null : lostOf(m)
   // Offline and lost: drawn at the level of its last reading, so it is not mistaken for a quiet one.
-  const health = online ? (levelOrNull(m.health?.level) ?? 'unknown') : lost ? lost.level : 'unknown'
+  const judged = online ? (levelOrNull(m.health?.level) ?? 'unknown') : lost ? lost.level : 'unknown'
+  // A disk almost full stands above "OK", in its own words: yellow like busy, red like critical.
+  const diskFull = online ? diskFullOf(m.diskFull) : null
+  const diskFirst = diskFull !== null && HEALTH_RANK.indexOf(diskFull.level) >= HEALTH_RANK.indexOf(judged)
+  const health = diskFirst ? diskFull.level : judged
   const perCoreCount = Array.isArray(m.cpu?.perCore) ? m.cpu.perCore.length : 0
   return {
     id: String(m.id),
@@ -1121,8 +1133,9 @@ function toMachine(m, thresholds, now, context) {
     tier: basic ? 'basic' : 'full',
     tag: local ? localTag(platform) : basic ? t('bind.tagBasic') : '',
     health,
-    healthLabel: !online && lost ? lost.label : (own(LEVEL_LABELS, health) ?? LEVEL_LABELS.unknown),
-    reasons: (online || lost) && Array.isArray(m.health?.reasons) ? m.health.reasons.filter((r) => typeof r === 'string' && r !== 'offline').map((r) => (r === 'no data yet' ? t('bind.noDataYet') : plainText(r))).slice(0, 4) : [],
+    diskFull: diskFull && { ...diskFull, first: diskFirst },
+    healthLabel: !online && lost ? lost.label : diskFirst ? t('disk.full') : (own(LEVEL_LABELS, health) ?? LEVEL_LABELS.unknown),
+    reasons: (diskFull ? [diskFull.text] : []).concat((online || lost) && Array.isArray(m.health?.reasons) ? m.health.reasons.filter((r) => typeof r === 'string' && r !== 'offline').map((r) => (r === 'no data yet' ? t('bind.noDataYet') : plainText(r))).slice(0, 4) : []),
     lost,
     updatedAt: seen.length > 0 ? Math.max(...seen) : null,
     // The newest actual reading (CPU or memory) in its history; null before the first one.

@@ -7,6 +7,8 @@ export default {
     'punct.semicolon': '; ',
     'punct.comma': ', ',
     'punct.sentence': ' ',
+    'disk.full': 'Диск почти заполнен',
+    'disk.fullLine': '{name}: свободно {free}',
     'level.ok': 'норма',
     'level.busy': 'нагрузка',
     'level.strained': 'перегрузка',

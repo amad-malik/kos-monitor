@@ -1,12 +1,14 @@
 import { assert, describe, test } from './helpers.ts'
 import { decodeBeacon, encodeBeacon } from '../src/beacon.ts'
-import { DiskMonitor, deviceActivity } from '../src/disk-monitor.ts'
+import { DiskMonitor, deviceActivity, fullestDisk } from '../src/disk-monitor.ts'
 import { linuxVolumePlaces, parseDiskstats } from '../src/linux-system.ts'
 import { parseDiskStats } from '../src/mac-system.ts'
-import type { DiskActivity, DiskReading } from '../src/model.ts'
+import type { DiskActivity, DiskDetail, DiskFull, DiskReading, MachineState } from '../src/model.ts'
 import { DEFAULT_DISK_SETTINGS, readSettings } from '../src/settings.ts'
 import { parseDiskDevices, parseVolAnswer } from '../src/win-system.ts'
 import { localSample } from './helpers.ts'
+import { statusBarView } from '../src/status-bar.ts'
+import { toFleet } from '../panel/fleet-binding.mjs'
 
 const machine = { id: 'fixture', name: 'Example computer' }
 const settings = { ...DEFAULT_DISK_SETTINGS, busyMs: 120_000 }
@@ -97,5 +99,46 @@ describe('disk history and notification settings', () => {
     assert.equal(row!.cloudOps, 80)
     assert.equal(row!.cloudBandwidth, 50)
     assert.equal(monitor.observe(disk(5), 50 * 60_000, { ...machine, name: 'Different computer' }, cloud)[0]!.cloudOps, null)
+  })
+})
+
+describe('a disk almost full', () => {
+  const GB = 1e9
+  const row = (name: string, freeGb: number, totalGb = 100) => ({ name, used: (totalGb - freeGb) * GB, free: freeGb * GB }) as DiskDetail
+  test('is the fullest one at or below the limit, red below 5 percent', () => {
+    assert.equal(fullestDisk([row('/', 11), row('/data', 50)], 10), null)
+    assert.deepEqual(fullestDisk([row('/', 10), row('/data', 50)], 10), { name: '/', free: '10 GB', red: false })
+    assert.deepEqual(fullestDisk([row('/', 9), row('/data', 5)], 10), { name: '/data', free: '5.0 GB', red: false })
+    assert.deepEqual(fullestDisk([row('/', 9), row('/data', 4.9)], 10), { name: '/data', free: '4.9 GB', red: true })
+    assert.deepEqual(fullestDisk([row('/', 0.2)], 10), { name: '/', free: '200 MB', red: true })
+    assert.equal(fullestDisk([{ name: 'vda', used: null, free: null } as DiskDetail], 10), null)
+  })
+
+  const state = (level: string, diskFull?: DiskFull, over = {}) => ({
+    id: 'env-a', name: 'Build Box', kind: 'remote', tier: 'full', status: 'online', online: true, lastSeenAt: 1, latencyMs: 1, error: null,
+    host: { hostname: null, platform: 'linux', arch: null, cpuModel: null, cores: 4, uptimeSec: 1 }, cpu: { percent: 20, source: 'beacon', perCore: null, groups: null },
+    memory: null, load: null, orca: null, workspaces: { byCpu: [], byMemory: [] }, health: { level, reasons: level === 'ok' ? [] : ['CPU 99%'], cpu: level, memory: null },
+    beacon: { state: 'fresh', ageMs: 0, seq: 1, pluginKey: null, remotePlugin: 'running' }, updatedAt: 1, ...(diskFull ? { diskFull } : {}), ...over
+  }) as unknown as MachineState
+  const yellow = { name: '/data', free: '5.8 GB', red: false }
+  const red = { name: '/data', free: '2.1 GB', red: true }
+
+  test('stands above OK in the status bar, by its name and never as busy or strained', () => {
+    const bar = statusBarView([state('ok', yellow)])
+    assert.deepEqual([bar.text, bar.tone], ['Build Box Disk almost full', 'warning'])
+    assert.ok(bar.tooltip.includes('Disk almost full (/data: 5.8 GB free)'), bar.tooltip)
+    assert.equal(statusBarView([state('ok', red)]).tone, 'danger')
+    assert.equal(statusBarView([state('critical', yellow)]).text, 'Build Box critical', 'what is worse stays first')
+    assert.ok(statusBarView([state('critical', yellow)]).tooltip.includes('Disk almost full'))
+  })
+
+  test('stands on the card with its name and what is free', () => {
+    const model = (s: MachineState) => toFleet({ ready: true, error: null, seq: 1, machines: [{ ...s, history: { t: [], cpu: [], mem: [] } }] } as never, 1).machines[0]!
+    const shown = (s: MachineState) => { const m = model(s); return [m.health, m.healthLabel, m.reasons[0], m.diskFull?.level] }
+    assert.deepEqual(shown(state('ok', yellow)), ['busy', 'Disk almost full', '/data: 5.8 GB free', 'busy'])
+    assert.deepEqual(shown(state('ok', red)), ['critical', 'Disk almost full', '/data: 5.8 GB free'.replace('5.8', '2.1'), 'critical'])
+    assert.deepEqual(shown(state('critical', yellow)), ['critical', 'Critical', '/data: 5.8 GB free', 'busy'])
+    assert.deepEqual(shown(state('ok')), ['ok', 'OK', undefined, undefined])
+    assert.equal(model(state('ok', red, { online: false, status: 'offline' })).diskFull, null, 'an old reading does not stand for now')
   })
 })

@@ -1,7 +1,7 @@
 import { ALERT_CAP, ALERT_REARM_MS, type AlertNotice } from './alerts.ts'
 import { neutralizeBidi } from './bounds.ts'
 import { HISTORY_WINDOW_MS, HistoryRing } from './history.ts'
-import type { DiskActivity, DiskDetail, DiskReading, DiskSample } from './model.ts'
+import type { DiskActivity, DiskDetail, DiskFull, DiskReading, DiskSample } from './model.ts'
 import type { DiskSettings } from './settings.ts'
 import { t } from '../panel/i18n.mjs'
 
@@ -165,7 +165,25 @@ export class DiskMonitor {
   }
 }
 
-function fillRate(history: DiskSample[], current: DiskSample): number | null {
+/** Free space below this share of a disk is red, whatever limit the person set. */
+export const DISK_RED_PERCENT = 5
+
+/** The fullest of a machine's disks when its free space is at or below `freePercent`. */
+export function fullestDisk(disks: readonly DiskDetail[], freePercent: number): DiskFull | null {
+  let worst: { name: string; free: number; share: number } | null = null
+  for (const { name, used, free } of disks) {
+    if (used === null || free === null || used + free <= 0) continue
+    const share = (free / (used + free)) * 100
+    if (share <= freePercent && (!worst || share < worst.share)) worst = { name, free, share }
+  }
+  if (!worst) return null
+  const gb = worst.free / 1e9
+  const free = gb >= 1000 ? `${(gb / 1000).toFixed(1)} TB` : gb >= 1 ? `${gb.toFixed(gb < 10 ? 1 : 0)} GB` : `${Math.round(worst.free / 1e6)} MB`
+  return { name: neutralizeBidi(worst.name).slice(0, 54), free, red: worst.share < DISK_RED_PERCENT }
+}
+
+function fillRate(
+history: DiskSample[], current: DiskSample): number | null {
   if (current.used === null || current.free === null) return null
   const total = current.used + current.free
   let first: DiskSample | undefined

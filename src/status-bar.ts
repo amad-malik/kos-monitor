@@ -61,8 +61,24 @@ function worstLost(machines: readonly MachineState[]): MachineState | null {
   return worst
 }
 
-/** The level and, when it is not ok, why. */
+/** A disk almost full stands above "OK": red as high as critical, yellow as busy. */
+const diskRank = (m: MachineState): number => (m.diskFull ? rank(m.diskFull.red ? 'critical' : 'busy') : -1)
+
+/** The machine whose disk to name, if any: red before yellow. */
+function worstDisk(machines: readonly MachineState[]): MachineState | null {
+  let worst: MachineState | null = null
+  for (const m of machines) if (m.online && m.diskFull && (!worst || diskRank(m) > diskRank(worst))) worst = m
+  return worst
+}
+
+/** The level and, when it is not ok, why; and the disk that is almost full. */
 function levelText(m: MachineState): string {
+  if (!m.diskFull) return healthText(m)
+  const disk = t('status.levelWhy', { level: t('disk.full'), why: t('disk.fullLine', { name: m.diskFull.name, free: m.diskFull.free }) })
+  return m.health.level === 'ok' || m.health.level === 'unknown' ? disk : `${disk}, ${healthText(m)}`
+}
+
+function healthText(m: MachineState): string {
   const why = m.health.level !== 'ok' && m.health.level !== 'unknown' ? m.health.reasons.filter(Boolean) : []
   const level = t(`level.${m.health.level}`)
   return why.length > 0 ? t('status.levelWhy', { level, why: joinReasons(why) }) : level
@@ -82,6 +98,7 @@ export function statusBarView(all: readonly MachineState[], options: StatusBarOp
   const worst = worstMachine(machines)
   const level = worst?.health.level ?? 'unknown'
   const lost = worstLost(machines)
+  const disk = worstDisk(machines)
   let text: string
   let tone: StatusBarView['tone']
   let named: MachineState | null = null
@@ -89,6 +106,10 @@ export function statusBarView(all: readonly MachineState[], options: StatusBarOp
     named = lost
     text = t('status.named', { name: clip(lost.name, 24), what: lostWords(lost) })
     tone = 'danger'
+  } else if (disk && diskRank(disk) >= rank(level)) {
+    named = disk
+    text = t('status.named', { name: clip(disk.name, 24), what: t('disk.full') })
+    tone = disk.diskFull!.red ? 'danger' : 'warning'
   } else if (worst && rank(level) > rank('ok')) {
     text = t(memoryCause(worst) ? 'status.namedMemory' : 'status.named', { name: clip(worst.name, 24), what: t(`level.${level}`) })
     tone = level === 'critical' ? 'danger' : level === 'strained' ? 'warning' : 'accent'

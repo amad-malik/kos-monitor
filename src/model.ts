@@ -453,11 +453,16 @@ export type BeaconState = {
   version?: string | null
 }
 
+/** A machine's fullest disk, once its free space is at or below the person's limit. `red`: below 5%. */
+export type DiskFull = { name: string; free: string; red: boolean }
+
 export type MachineState = {
   id: string
   name: string
   address?: string
   disks?: DiskDetail[]
+  /** Set while a disk is almost full: it stands above "OK" (src/disk-monitor.ts). */
+  diskFull?: DiskFull
   kind: 'local' | 'remote'
   tier: Tier
   status: 'connecting' | 'online' | 'offline'

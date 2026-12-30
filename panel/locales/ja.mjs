@@ -7,6 +7,8 @@ export default {
     'punct.semicolon': '；',
     'punct.comma': '、',
     'punct.sentence': '',
+    'disk.full': 'ディスクの空きがほとんどありません',
+    'disk.fullLine': '{name}：空き {free}',
     'level.ok': '正常',
     'level.busy': '高負荷',
     'level.strained': '逼迫',

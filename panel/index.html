@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KOS Monitor</title><!-- Built by npm run panel, sources 3878f2f6017c65e0888ad54b51d58f9a0663de396ec08578b1cd254a1db1dd33 --><style>/* Fleet Monitor panel, after the visual design (Main.dc.html).
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KOS Monitor</title><!-- Built by npm run panel, sources d34e557bd010fa886a7e1c32ea5e7418c64e20bb4fd2ec2a59baa49292a8c25c --><style>/* Fleet Monitor panel, after the visual design (Main.dc.html).
  *
  * Colours: Orca bakes the user's theme into every frame as --orca-* variables (a style element on
  * :root, ahead of this file) and puts a `light` or `dark` class on <html>. This file never sets an
@@ -2262,6 +2262,8 @@ var en_default = {
     "punct.semicolon": "; ",
     "punct.comma": ", ",
     "punct.sentence": " ",
+    "disk.full": "Disk almost full",
+    "disk.fullLine": "{name}: {free} free",
     "level.ok": "ok",
     "level.busy": "busy",
     "level.strained": "strained",
@@ -2688,6 +2690,8 @@ var zh_CN_default = {
     "punct.semicolon": "；",
     "punct.comma": "，",
     "punct.sentence": "",
+    "disk.full": "磁盘快满了",
+    "disk.fullLine": "{name}：剩余 {free}",
     "level.ok": "正常",
     "level.busy": "繁忙",
     "level.strained": "吃紧",
@@ -3111,6 +3115,8 @@ var zh_Hant_default = {
     "punct.semicolon": "；",
     "punct.comma": "，",
     "punct.sentence": "",
+    "disk.full": "磁碟快滿了",
+    "disk.fullLine": "{name}：剩餘 {free}",
     "level.ok": "正常",
     "level.busy": "忙碌",
     "level.strained": "吃緊",
@@ -3534,6 +3540,8 @@ var ko_default = {
     "punct.semicolon": "; ",
     "punct.comma": ", ",
     "punct.sentence": " ",
+    "disk.full": "디스크가 거의 가득 참",
+    "disk.fullLine": "{name}: {free} 남음",
     "level.ok": "정상",
     "level.busy": "바쁨",
     "level.strained": "과부하",
@@ -3957,6 +3965,8 @@ var ja_default = {
     "punct.semicolon": "；",
     "punct.comma": "、",
     "punct.sentence": "",
+    "disk.full": "ディスクの空きがほとんどありません",
+    "disk.fullLine": "{name}：空き {free}",
     "level.ok": "正常",
     "level.busy": "高負荷",
     "level.strained": "逼迫",
@@ -4380,6 +4390,8 @@ var es_default = {
     "punct.semicolon": "; ",
     "punct.comma": ", ",
     "punct.sentence": " ",
+    "disk.full": "Disco casi lleno",
+    "disk.fullLine": "{name}: {free} libres",
     "level.ok": "OK",
     "level.busy": "ocupado",
     "level.strained": "al límite",
@@ -4813,6 +4825,8 @@ var fr_default = {
     "punct.semicolon": " ; ",
     "punct.comma": ", ",
     "punct.sentence": " ",
+    "disk.full": "Disque presque plein",
+    "disk.fullLine": "{name} : {free} libres",
     "level.ok": "OK",
     "level.busy": "occupé",
     "level.strained": "saturé",
@@ -5244,6 +5258,8 @@ var pt_default = {
     "punct.semicolon": "; ",
     "punct.comma": ", ",
     "punct.sentence": " ",
+    "disk.full": "Disco quase cheio",
+    "disk.fullLine": "{name}: {free} livres",
     "level.ok": "ok",
     "level.busy": "sob carga",
     "level.strained": "em sobrecarga",
@@ -5675,6 +5691,8 @@ var ru_default = {
     "punct.semicolon": "; ",
     "punct.comma": ", ",
     "punct.sentence": " ",
+    "disk.full": "Диск почти заполнен",
+    "disk.fullLine": "{name}: свободно {free}",
     "level.ok": "норма",
     "level.busy": "нагрузка",
     "level.strained": "перегрузка",
@@ -6113,6 +6131,8 @@ var tr_default = {
     "punct.semicolon": "; ",
     "punct.comma": ", ",
     "punct.sentence": " ",
+    "disk.full": "Disk neredeyse dolu",
+    "disk.fullLine": "{name}: {free} boş",
     "level.ok": "iyi",
     "level.busy": "yoğun",
     "level.strained": "zorlanıyor",
@@ -6539,6 +6559,8 @@ var de_default = {
     "punct.semicolon": "; ",
     "punct.comma": ", ",
     "punct.sentence": " ",
+    "disk.full": "Festplatte fast voll",
+    "disk.fullLine": "{name}: {free} frei",
     "level.ok": "OK",
     "level.busy": "ausgelastet",
     "level.strained": "angespannt",
@@ -7534,6 +7556,11 @@ function ambiguousNames(remotes) {
 }
 var BIDI_CONTROLS = /[؜‎‏‪-‮⁦-⁩]/g;
 var plainText = (value) => String(value).replace(BIDI_CONTROLS, "�");
+var HEALTH_RANK = ["unknown", "ok", "busy", "strained", "critical"];
+function diskFullOf(disk) {
+  if (!disk || typeof disk.name !== "string" || typeof disk.free !== "string") return null;
+  return { level: disk.red === true ? "critical" : "busy", text: t("disk.fullLine", { name: plainText(disk.name).slice(0, 54), free: plainText(disk.free).slice(0, 16) }) };
+}
 function localTag(platform) {
   if (platform === "darwin") return t("bind.tagThisMac");
   if (platform === "win32") return t("bind.tagThisPc");
@@ -7827,7 +7854,10 @@ function toMachine(m, thresholds, now, context) {
   const newestMem = newestReading(history, memKey);
   const seen = [m.lastSeenAt, newestCpu?.t, newestMem?.t].filter(finite);
   const lost = local ? null : lostOf(m);
-  const health = online ? levelOrNull(m.health?.level) ?? "unknown" : lost ? lost.level : "unknown";
+  const judged = online ? levelOrNull(m.health?.level) ?? "unknown" : lost ? lost.level : "unknown";
+  const diskFull = online ? diskFullOf(m.diskFull) : null;
+  const diskFirst = diskFull !== null && HEALTH_RANK.indexOf(diskFull.level) >= HEALTH_RANK.indexOf(judged);
+  const health = diskFirst ? diskFull.level : judged;
   const perCoreCount = Array.isArray(m.cpu?.perCore) ? m.cpu.perCore.length : 0;
   return {
     id: String(m.id),
@@ -7841,8 +7871,9 @@ function toMachine(m, thresholds, now, context) {
     tier: basic ? "basic" : "full",
     tag: local ? localTag(platform) : basic ? t("bind.tagBasic") : "",
     health,
-    healthLabel: !online && lost ? lost.label : own(LEVEL_LABELS, health) ?? LEVEL_LABELS.unknown,
-    reasons: (online || lost) && Array.isArray(m.health?.reasons) ? m.health.reasons.filter((r) => typeof r === "string" && r !== "offline").map((r) => r === "no data yet" ? t("bind.noDataYet") : plainText(r)).slice(0, 4) : [],
+    diskFull: diskFull && { ...diskFull, first: diskFirst },
+    healthLabel: !online && lost ? lost.label : diskFirst ? t("disk.full") : own(LEVEL_LABELS, health) ?? LEVEL_LABELS.unknown,
+    reasons: (diskFull ? [diskFull.text] : []).concat((online || lost) && Array.isArray(m.health?.reasons) ? m.health.reasons.filter((r) => typeof r === "string" && r !== "offline").map((r) => r === "no data yet" ? t("bind.noDataYet") : plainText(r)).slice(0, 4) : []),
     lost,
     updatedAt: seen.length > 0 ? Math.max(...seen) : null,
     // The newest actual reading (CPU or memory) in its history; null before the first one.
@@ -10269,8 +10300,10 @@ function card(m, now, drag) {
       { class: "fm-card-head" },
       dot(m),
       h("span", { class: "fm-card-title" }, h("span", { class: "fm-name" }, m.name), tag(m.tag), outdatedTag(m)),
-      h("span", { class: "fm-card-status" }, cardAgo(m, now), level(m.health, m.healthLabel, m.reasons))
+      h("span", { class: "fm-card-status" }, cardAgo(m, now), level(m.health, m.diskFull?.first ? "" : m.healthLabel, m.reasons))
     ),
+    // Its words need a line of their own: in the head they would push the computer's name away.
+    m.diskFull ? h("span", { class: "fm-lost-line", data: { health: m.diskFull.level } }, t("disk.full"), " · ", h("span", { class: "fm-lost-note" }, m.diskFull.text)) : null,
     m.lost ? h("span", { class: "fm-lost-line", data: { health: m.lost.level } }, m.lost.label, " · ", lostNote("span", "fm-lost-note", m, now)) : null,
     h(
       "span",

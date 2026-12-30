@@ -7,6 +7,8 @@ export default {
     'punct.semicolon': '；',
     'punct.comma': '，',
     'punct.sentence': '',
+    'disk.full': '磁碟快滿了',
+    'disk.fullLine': '{name}：剩餘 {free}',
     'level.ok': '正常',
     'level.busy': '忙碌',
     'level.strained': '吃緊',

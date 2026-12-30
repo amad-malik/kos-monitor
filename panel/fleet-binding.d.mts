@@ -117,6 +117,8 @@ export type MachineModel = {
   name: string
   address: string | null
   disks: import('../src/model.ts').DiskDetail[]
+  /** A disk almost full: its level, its name with what is free, and whether it sets the state. */
+  diskFull: { level: 'busy' | 'critical'; text: string; first: boolean } | null
   kind: 'local' | 'remote'
   local: boolean
   status: 'online' | 'offline' | 'connecting'

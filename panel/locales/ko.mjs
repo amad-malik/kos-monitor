@@ -7,6 +7,8 @@ export default {
     'punct.semicolon': '; ',
     'punct.comma': ', ',
     'punct.sentence': ' ',
+    'disk.full': '디스크가 거의 가득 참',
+    'disk.fullLine': '{name}: {free} 남음',
     'level.ok': '정상',
     'level.busy': '바쁨',
     'level.strained': '과부하',

@@ -404,8 +404,10 @@ function card(m, now, drag) {
       { class: 'fm-card-head' },
       dot(m),
       h('span', { class: 'fm-card-title' }, h('span', { class: 'fm-name' }, m.name), tag(m.tag), outdatedTag(m)),
-      h('span', { class: 'fm-card-status' }, cardAgo(m, now), level(m.health, m.healthLabel, m.reasons))
+      h('span', { class: 'fm-card-status' }, cardAgo(m, now), level(m.health, m.diskFull?.first ? '' : m.healthLabel, m.reasons))
     ),
+    // Its words need a line of their own: in the head they would push the computer's name away.
+    m.diskFull ? h('span', { class: 'fm-lost-line', data: { health: m.diskFull.level } }, t('disk.full'), ' · ', h('span', { class: 'fm-lost-note' }, m.diskFull.text)) : null,
     m.lost ? h('span', { class: 'fm-lost-line', data: { health: m.lost.level } }, m.lost.label, ' · ', lostNote('span', 'fm-lost-note', m, now)) : null,
     h(
       'span',

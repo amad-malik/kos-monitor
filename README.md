@@ -68,7 +68,7 @@ Type this on the computer that has the server paired, for example your Mac: the 
 | Publish this machine’s readings | On. The worker writes compact readings to its own plugin log for paired clients. Turn it off to keep this computer’s full readings out of that log. |
 | Alert when memory runs short | On. Shows a desktop notification. **KOS Monitor: Send a test alert** exercises that notification path. |
 | Alert about disks | On. Shows a desktop notification for low space or sustained disk activity. |
-| Warn when free space is at or below | 10% free. |
+| Warn when free space is at or below | 10% free. The card then says **Disk almost full** in yellow, and in red below 5%. |
 | Disk busy at and Minutes busy before warning | 90% busy for 10 minutes. The alert uses busy time, so it can trigger even when there is ample free space. |
 | Cloud disk to compare | Optional. Enter the machine name and disk name as shown, separated by ` / `. |
 | Cloud disk limits | Optional operations per second and total read plus write MB per second. Enter the provider's limits to see the measured share of each limit. Zero leaves that comparison off. |

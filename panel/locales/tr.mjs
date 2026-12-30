@@ -7,6 +7,8 @@ export default {
     'punct.semicolon': '; ',
     'punct.comma': ', ',
     'punct.sentence': ' ',
+    'disk.full': 'Disk neredeyse dolu',
+    'disk.fullLine': '{name}: {free} boş',
     'level.ok': 'iyi',
     'level.busy': 'yoğun',
     'level.strained': 'zorlanıyor',

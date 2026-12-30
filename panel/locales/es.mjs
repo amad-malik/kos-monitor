@@ -7,6 +7,8 @@ export default {
     'punct.semicolon': '; ',
     'punct.comma': ', ',
     'punct.sentence': ' ',
+    'disk.full': 'Disco casi lleno',
+    'disk.fullLine': '{name}: {free} libres',
     'level.ok': 'OK',
     'level.busy': 'ocupado',
     'level.strained': 'al límite',

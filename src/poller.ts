@@ -21,7 +21,7 @@
 // that a machine's memory comes from. A machine whose memory is elevated is read about every 15 s
 // with no panel open (watch mode); one that stops answering while it is elevated is marked `lost`.
 import type { AlertNotice, LostEvent, MemoryReading } from './alerts.ts'
-import { DiskMonitor } from './disk-monitor.ts'
+import { DiskMonitor, fullestDisk } from './disk-monitor.ts'
 import { DEFAULT_DISK_SETTINGS, type DiskSettings } from './settings.ts'
 import {
   assessBeacon,
@@ -1258,6 +1258,8 @@ export class FleetPoller {
       const disks = slot.diskMonitor.observe(slot.state.system?.disk, diskAt, slot, diskSettings,
         diskSettings.alerts ? this.deps.onDiskAlert : undefined)
       if (disks.length) slot.state.disks = disks
+      const full = fullestDisk(disks, diskSettings.freePercent)
+      if (full) slot.state.diskFull = full
     } else {
       slot.diskMonitor.observe(null, now, slot, diskSettings)
     }
