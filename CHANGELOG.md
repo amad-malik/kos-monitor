@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Disks of a paired Linux server without a window, already with KOS 0.2.28: size, free space, growth, traffic, wait and busy time of every disk, and measured processor load, once a minute. A switch for each server puts one automation there and takes it away again. The warnings for low free space and busy disks work with it.
+- The panel is one document, so KOS in a browser can show it once the server itself runs the plugin (KOS 0.2.29). Built from its sources with `npm run panel`.
+
 ## 0.1.1
 
 - New id `kaidera-monitor`, so KOS can install the plugin from GitHub. The name stays KOS Monitor. The README says how to change over from 0.1.0.

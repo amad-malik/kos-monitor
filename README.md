@@ -24,7 +24,7 @@ The plugin also runs in Orca 1.4.274 or newer: `orca plugin install amad-malik/k
 | This computer, Mac and Linux: processor, memory, every disk with size, free space, growth and load, and warnings | yes | yes |
 | A paired computer with the KOS app open and this plugin installed there | yes | yes |
 | A paired server without a window: memory, estimated load, busiest workspaces | yes | yes |
-| A paired server without a window: **its disks** | **no** | planned: the server itself then runs the plugin |
+| A paired Linux server without a window: **its disks** and measured processor load | yes, once a minute, after one press for that server | planned: every 5 seconds, the server itself then runs the plugin |
 | KOS opened in a browser | not supported yet | not supported yet |
 
 ### If you have version 0.1.0
@@ -47,9 +47,20 @@ orca plugin install amad-malik/kos-monitor --environment "<server name>"
 
 The install runs on the selected server and asks for its own full-access approval.
 
+### Disks of a server without a window
+
+Open the server in the panel, choose **Show the disks of this server** and press **Switch on**. Nothing is put on a server without this press.
+
+The switch creates one automation on that server, **KOS Monitor: disk reading**. Once a minute its check command reads the mounted disks, their counters and the processor time for ten seconds, prints them and ends with "no", so KOS starts no harness and no model. It changes nothing on the server and opens no port; your computer reads the answer from the automation's run history over the existing pairing. KOS keeps only the newest of these runs. The first reading comes within about two minutes.
+
+- The server needs at least one project, because an automation stands in one.
+- Do not press **Run now** for it on the server: that would start Claude Code there with the smallest budget, for one word.
+- **Take it away** in the same place removes it. It also goes by itself once KOS Monitor runs on that server and reports its disks.
+- ZFS pools and network drives are not read this way.
+
 ## Basic and full readings
 
-- **Basic** uses the paired host’s existing diagnostics. It shows the readings that host returns, usually memory, load-based CPU estimates and the busiest workspaces. A load-based estimate is labelled as such. A basic server does not report its disks.
+- **Basic** uses the paired host’s existing diagnostics. It shows the readings that host returns, usually memory, load-based CPU estimates and the busiest workspaces. A load-based estimate is labelled as such. Disks and measured CPU come with the switch above.
 - **Full** uses this computer’s sampler or a fresh reading from a compatible plugin worker on a paired machine. It can include per-core CPU, memory, activity and local volume space. Where the operating system makes the data available, it also shows activity for network, disk traffic, GPU, battery and processes.
 - A saved server’s direct address is shown as host and port when available. Relay-only pairs may have no direct address. The panel keeps recent history in memory and shows when a machine was last reached.
 
@@ -76,7 +87,7 @@ The install runs on the selected server and asks for its own full-access approva
 
 ## Requirements and limits
 
-A server without a window shows the **Basic** level and provides no disk readings up to KOS 0.2.28.
+A server without a window shows the **Basic** level up to KOS 0.2.28; its disks come with the switch described above.
 
 The worker runs under the app user. It reads operating-system counters and uses the app CLI for paired diagnostics. It can write its own settings and diagnostic log and show desktop notifications. Published process readings can include process names and owners; they contain no command-line arguments or file contents. The plugin does not contact an external service. Installing it from Git is a separate action by the app.
 
@@ -84,7 +95,7 @@ Capacity comes from the local filesystems. Linux activity comes from the kernel'
 
 ## Next
 
-Disks of servers without a window, and the panel in a browser.
+Readings every 5 seconds from servers without a window, and the panel in a browser.
 
 ## Development
 

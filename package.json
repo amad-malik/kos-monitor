@@ -5,6 +5,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "panel": "esbuild panel/main.mjs --bundle --format=esm --charset=utf8 --log-level=warning --allow-overwrite --outfile=panel/index.html \"--banner:js=<!doctype html><html lang=\\\"en\\\"><head><meta charset=\\\"utf-8\\\"><meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1\\\"><title>KOS Monitor</title><!-- Built by npm run panel, sources $(ls panel/*.mjs panel/locales/*.mjs panel/style.css | LC_ALL=C sort | xargs cat | sha256sum | cut -c1-64) --><style>$(cat panel/style.css)</style></head><body><main id=\\\"app\\\" class=\\\"fm\\\"></main><script type=\\\"module\\\">\" '--footer:js=</script></body></html>'",
     "typecheck": "orca plugin types . && node node_modules/typescript/bin/tsc --noEmit -p .",
     "test": "orca plugin test .",
     "test:coverage": "node node_modules/c8/bin/c8.js orca plugin test .",
@@ -14,6 +15,7 @@
   "devDependencies": {
     "@types/node": "24.19.2",
     "c8": "12.0.0",
+    "esbuild": "0.28.2",
     "typescript": "6.0.3"
   },
   "c8": {

@@ -8,7 +8,8 @@ import type { FleetMode, FleetUpdate, MachineState } from '../src/model.ts'
 import type { MachineEntry } from '../src/poller.ts'
 import { readSettings } from '../src/settings.ts'
 import { statusBarView } from '../src/status-bar.ts'
-import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync } from 'node:fs'
 import { FakeTime, localSample, macMemory } from './helpers.ts'
 
 function machine(id: string, over: { status?: MachineState['status']; cpu?: number; name?: string } = {}): MachineState {
@@ -461,6 +462,21 @@ describe('readSettings (1.1)', () => {
     assert.deepEqual(setting('ramUsedBusyPercent') && [setting('ramUsedBusyPercent')!.type, setting('ramUsedBusyPercent')!.default, setting('ramUsedBusyPercent')!.minimum, setting('ramUsedBusyPercent')!.maximum], ['integer', 90, 1, 100])
     assert.deepEqual(setting('memoryAlerts') && [setting('memoryAlerts')!.type, setting('memoryAlerts')!.default], ['boolean', true])
     assert.deepEqual(manifest.capabilities.map((c) => c.kind), ['settings:own', 'notifications:show'])
-    assert.equal(manifest.version, '0.1.1')
+    assert.equal(manifest.version, '0.1.2')
+  })
+})
+
+describe('the panel is one document', () => {
+  const file = (name: string): string => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8')
+  test('it is built from the sources as they are (npm run panel)', () => {
+    const list = (dir: string): string[] => readdirSync(new URL(`../${dir}`, import.meta.url)).filter((n) => n.endsWith('.mjs')).map((n) => `${dir}/${n}`)
+    const sources = [...list('panel'), ...list('panel/locales'), 'panel/style.css'].sort()
+    const hash = createHash('sha256').update(sources.map(file).join('')).digest('hex')
+    assert.ok(file('panel/index.html').includes(`sources ${hash} `), 'run npm run panel')
+  })
+  test('it loads nothing by address, which KOS in a browser would refuse', () => {
+    const page = file('panel/index.html')
+    assert.equal(/<link\b|<script[^>]*\bsrc=|^\s*import\s.*from\s|\bimport\(|@import/m.test(page), false)
+    assert.equal(page.split('</script').length, 2)
   })
 })

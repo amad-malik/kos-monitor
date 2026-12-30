@@ -13,6 +13,9 @@ declare module 'orca' {
     'fleet.heartbeat': { input: { locale?: string } | undefined; output: { ok: true; mode: 'fast' | 'slow'; seq: number } }
     /** "Retry connection" on an offline machine: read it now rather than after its back-off. */
     'fleet.retry': { input: { id: string }; output: { ok: boolean } }
+    /** A person's press: puts the disk automation on a paired server (`on`), or takes it away. What
+     *  came of it arrives with the machine's `serverDisks`. */
+    'fleet.serverDisks': { input: { id: string; on: boolean }; output: { ok: boolean } }
     /** One machine's processes: this computer's whole list (read while asked), or a paired Mac's
      *  newest top list. Counts as a heartbeat. */
     'fleet.processes': { input: { id: string }; output: ProcessList }

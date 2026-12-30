@@ -212,7 +212,8 @@ function suggestOf(machine) {
  * and search, and `now` the worker's clock.
  */
 export function toActivityModel({ machine, list, ui = { sort: 'cpu', query: '' }, now }) {
-  const live = machine.online && machine.tier === 'full'
+  // A server read through its disk automation has disks to show, though its tier stays basic.
+  const live = machine.online && (machine.tier === 'full' || machine.disks?.length > 0)
   const tiles = live ? tilesOf(machine, now) : { network: null, disk: null, gpu: null, battery: null }
   const processes = live ? processesOf(machine, list, ui, now) : null
   const tabs = live && (processes !== null || Object.values(tiles).some(Boolean) || machine.disks?.length > 0)

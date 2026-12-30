@@ -15,6 +15,7 @@ import type {
   TopProcess
 } from './model.ts'
 import { topWorkspaces } from './parse.ts'
+import type { ServerReading } from './server-disks.ts'
 import { clampPercent } from './sampler.ts'
 import { t } from '../panel/i18n.mjs'
 
@@ -46,6 +47,8 @@ export type MergeInput = {
   } | null
   /** The reading that carries its memory stopped arriving while memory was elevated. */
   lost?: LostReading | null
+  /** The newest reading of a server's disk automation, while recent (src/server-disks.ts). */
+  server?: ServerReading | null
   health: HealthSettings
   /** RAM used busy threshold, for a machine that reports RAM in use; the default when absent. */
   memoryRules?: MemoryRules
@@ -134,6 +137,8 @@ export function mergeMachine(input: MergeInput): MachineState {
       perCore: fresh.perCore,
       groups: fresh.perCore ? fresh.coreGroups : null
     }
+  } else if (input.server && input.server.cpu !== null) {
+    cpu = { percent: input.server.cpu, source: 'beacon', perCore: null, groups: null }
   } else if (diag) {
     const reported = loadReported(diag.host, beacon?.latest?.platform ?? null)
     cpu = { percent: reported ? loadEstimate(diag.host.load1, diag.host.cores) : null, source: 'load', perCore: null, groups: null }
@@ -244,7 +249,7 @@ export function mergeMachine(input: MergeInput): MachineState {
   }
   // Network, disk, GPU and battery: this computer's sampler, or a fresh beacon from a machine
   // whose Fleet Monitor reads them (1.2 on a Mac, 1.3 on Linux and Windows).
-  const system = local ? (local.system ?? null) : fresh ? (fresh.system ?? null) : null
+  const system = local ? (local.system ?? null) : fresh ? (fresh.system ?? null) : input.server ? { net: null, disk: input.server.disk, gpu: null, battery: null } : null
   if (system) state.system = system
   state.processes = processAvailability(input, fresh)
   state.health = assessHealth({ online, cpu, memory }, input.health, input.memoryRules)

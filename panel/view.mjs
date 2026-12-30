@@ -846,6 +846,38 @@ function versionWarning(m, ui) {
   )
 }
 
+const DISKS_BODY_ID = 'fm-server-disks-body'
+/** The name of the automation the switch puts on a server (src/server-disks.ts JOB_NAME). */
+const DISKS_JOB = 'KOS Monitor: disk reading'
+
+/** The switch for a server's disks: what it puts there, a button for it, and what went wrong. */
+function serverDisksRow(m, ui) {
+  const { on, switching, arrived, problem } = m.serverDisks
+  const open = ui.disksOpen.has(m.id) || problem !== null
+  const name = DISKS_JOB
+  return h(
+    'div',
+    { class: open ? 'fm-install is-open' : 'fm-install', 'data-key': 'server-disks' },
+    h(
+      'button',
+      { type: 'button', class: 'fm-install-toggle fm-ghost', 'data-action': 'disks-row', 'data-id': m.id, 'aria-expanded': open ? 'true' : 'false', 'aria-controls': DISKS_BODY_ID },
+      h('span', { class: 'fm-install-text' }, t(on ? (arrived ? 'view.serverDisks.on' : 'view.serverDisks.waiting') : 'view.serverDisks.offer')),
+      iconChevron()
+    ),
+    h(
+      'div',
+      { class: 'fm-install-body', id: DISKS_BODY_ID, hidden: !open },
+      problem ? h('p', { class: 'fm-error-text', role: 'status' }, t(`view.serverDisks.problem.${problem}`, { name })) : null,
+      h('p', {}, t(on ? 'view.serverDisks.placed' : 'view.serverDisks.what', { name })),
+      h(
+        'button',
+        { type: 'button', class: 'fm-btn fm-ghost', 'data-action': on ? 'disks-off' : 'disks-on', 'data-id': m.id, 'aria-disabled': switching ? 'true' : null },
+        t(switching ? 'view.serverDisks.busy' : on ? 'view.serverDisks.stop' : 'view.serverDisks.start')
+      )
+    )
+  )
+}
+
 function installRow(m, ui) {
   const open = ui.installOpen.has(m.id)
   return h(
@@ -1020,6 +1052,7 @@ function detail(m, ui, now, act, list, fahrenheit) {
     if (warning) sections.push(warning)
     sections.push(cpuSection(m, now), memorySection(m, now, act?.suggest ?? null))
     if (m.workspaces.length > 0) sections.push(workspacesSection(m))
+    if (m.serverDisks) sections.push(serverDisksRow(m, ui))
     if (m.install) sections.push(installRow(m, ui))
     const facts = systemFacts(m, fahrenheit, appName)
     if (facts.length > 0) sections.push(factsSection('System', t('view.system'), facts))
@@ -1073,6 +1106,7 @@ export function mountFleetView(
     nav: { view: 'overview', id: null },
     pairOpen: false,
     installOpen: new Set(),
+    disksOpen: new Set(),
     copied: new Map(),
     copyFailed: new Set(),
     retrying: new Set(),
@@ -1469,6 +1503,15 @@ export function mountFleetView(
         if (ui.installOpen.has(id)) ui.installOpen.delete(id)
         else ui.installOpen.add(id)
         draw()
+        break
+      case 'disks-row':
+        if (ui.disksOpen.has(id)) ui.disksOpen.delete(id)
+        else ui.disksOpen.add(id)
+        draw()
+        break
+      case 'disks-on':
+      case 'disks-off':
+        void binding.serverDisks?.(id, target.getAttribute('data-action') === 'disks-on')
         break
       case 'copy':
         copy(id)

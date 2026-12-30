@@ -6,7 +6,7 @@ export const PAIR_PATH: string
 
 export type FleetViewOptions = {
   /** `watchProcesses` feeds a machine's Activity tab; without it the list stays loading. */
-  binding: Pick<FleetBinding, 'current' | 'subscribe' | 'retry' | 'refresh'> & Partial<Pick<FleetBinding, 'watchProcesses'>>
+  binding: Pick<FleetBinding, 'current' | 'subscribe' | 'retry' | 'refresh'> & Partial<Pick<FleetBinding, 'watchProcesses' | 'serverDisks'>>
   /** This frame's clock; Date.now when not given. */
   now?: () => number
   setInterval?: (fn: () => void, ms: number) => unknown
