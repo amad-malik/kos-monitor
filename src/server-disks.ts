@@ -136,6 +136,9 @@ export function findJobs(envelope: Envelope): { id: string; enabled: boolean }[]
     .map((a) => ({ id: a.id as string, enabled: a.enabled !== false }))
 }
 
+/** Whether an automation, as the server gives it back, still has exactly our check. */
+const keepsCheck = (automation: Record<string, unknown>): boolean => record(automation.precheck).command === READ_COMMAND
+
 /** The place on the server for the automation: a project's main folder where there is one, since a
  *  working copy may be deleted, and the automation would go with it. */
 function placeFor(envelope: Envelope): string | null {
@@ -186,6 +189,8 @@ type Server = {
   listDue: number
   runsDue: number
   failures: number
+  clearDue: number
+  clearFailures: number
   busy: boolean
   switching: boolean
   problem: ServerDisksState['problem'] | null
@@ -216,7 +221,10 @@ export class ServerDisks {
       const server = this.serverOf(entry.id)
       if (this.calls >= MAX_CALLS) return
       if (!entry.online || server.busy || server.switching) continue
-      if (entry.hasOwnDisks && server.jobs.length > 0) void this.switch(entry.id, false) // KOS Monitor there reports them itself
+      if (entry.hasOwnDisks && server.jobs.length > 0) {
+        // KOS Monitor there reports them itself. A server that refuses is asked later and later.
+        if (now >= server.clearDue) void this.guard(entry.id, server, () => this.clear(entry.id, server))
+      }
       else if (now >= server.listDue) void this.guard(entry.id, server, () => this.readJobs(entry, server))
       else if (server.jobs.length > 0 && now >= server.runsDue) void this.guard(entry.id, server, () => this.readNewest(entry.id, server))
     }
@@ -243,7 +251,7 @@ export class ServerDisks {
         server.arrivedAt = null
         return true
       }
-      if (jobs.length > 0) return true
+      if (jobs.length > 0) return jobs.some((j) => j.enabled) || (await this.enable(id, jobs[0]!.id)) || this.failed(server)
       const listed = await this.call(id, ['worktree', 'list'])
       if (!listed.ok) return this.failed(server)
       const place = placeFor(listed)
@@ -253,10 +261,18 @@ export class ServerDisks {
       }
       const made = await this.call(id, [
         'automations', 'create', '--name', JOB_NAME, '--trigger', '* * * * *', ...JOB_AGENT, '--prompt', JOB_PROMPT,
-        '--workspace', `id:${place}`, '--fresh-session', '--precheck', READ_COMMAND, '--precheck-timeout', String(JOB_TIMEOUT_SECONDS)
+        '--workspace', `id:${place}`, '--fresh-session', '--precheck', READ_COMMAND, '--precheck-timeout', String(JOB_TIMEOUT_SECONDS),
+        '--missed-run-grace-minutes', '0', '--disabled'
       ])
-      const job = made.ok ? record(record(made.result).automation).id : null
+      const automation = made.ok ? record(record(made.result).automation) : {}
+      const job = automation.id
       if (typeof job !== 'string' || !JOB_ID.test(job)) return this.failed(server)
+      // Without its check it would start an agent every minute. So it is made switched off, and is
+      // switched on only when the server shows that it kept the check; else it goes at once.
+      if (!keepsCheck(automation) || automation.enabled !== false || !(await this.enable(id, job))) {
+        if (!(await this.call(id, ['automations', 'remove', job])).ok) this.deps.log?.(`server disks: automation ${job} could not be removed`)
+        return this.failed(server)
+      }
       server.jobs = [job]
       server.arrivedAt = null
       server.since = this.deps.now()
@@ -272,10 +288,17 @@ export class ServerDisks {
     this.stopped = true
   }
 
+  /** Switches our automation on; true when the server shows it on, with its check. */
+  private async enable(id: string, job: string): Promise<boolean> {
+    const answer = await this.call(id, ['automations', 'edit', job, '--enabled'])
+    const automation = answer.ok ? record(record(answer.result).automation) : {}
+    return automation.id === job && automation.enabled === true && keepsCheck(automation)
+  }
+
   private serverOf(id: string): Server {
     let server = this.servers.get(id)
     if (!server) {
-      server = { jobs: [], listed: false, listDue: 0, runsDue: 0, failures: 0, busy: false, switching: false, problem: null, newest: 0, arrivedAt: null, since: this.deps.now() }
+      server = { jobs: [], listed: false, listDue: 0, runsDue: 0, failures: 0, clearDue: 0, clearFailures: 0, busy: false, switching: false, problem: null, newest: 0, arrivedAt: null, since: this.deps.now() }
       this.servers.set(id, server)
     }
     return server
@@ -298,6 +321,15 @@ export class ServerDisks {
       this.calls -= 1
       if (!this.stopped) this.tell(id, server)
     }
+  }
+
+  private async clear(id: string, server: Server): Promise<void> {
+    if (await this.switch(id, false)) {
+      server.clearFailures = 0
+      return
+    }
+    server.clearFailures += 1
+    server.clearDue = this.deps.now() + Math.min(RETRY_MAX_MS, 60_000 * 2 ** (server.clearFailures - 1))
   }
 
   private async readJobs(entry: ServerEntry, server: Server): Promise<void> {

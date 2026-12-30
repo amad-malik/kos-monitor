@@ -56,6 +56,7 @@ The switch creates one automation on that server, **KOS Monitor: disk reading**.
 - The server needs at least one project, because an automation stands in one.
 - Do not press **Run now** for it on the server: that would start Claude Code there with the smallest budget, for one word.
 - **Take it away** in the same place removes it. It also goes by itself once KOS Monitor runs on that server and reports its disks.
+- Take it away **before** you remove KOS Monitor or end the pairing: otherwise it stays on the server and goes on reading once a minute. To remove it there by hand: **Automations → KOS Monitor: disk reading → Delete**, or `kos automations list` and `kos automations remove <id>` on that server.
 - ZFS pools and network drives are not read this way.
 
 ## Basic and full readings

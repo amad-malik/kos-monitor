@@ -57,9 +57,9 @@ describe('one answer of a server', () => {
 })
 
 /** One paired server that keeps automations as KOS does, a poller and the module on one clock. */
-function setup(options: { worktrees?: unknown[]; refuse?: string; settings?: Record<string, unknown> } = {}) {
+function setup(options: { worktrees?: unknown[]; refuse?: string; dropsCheck?: boolean; settings?: Record<string, unknown> } = {}) {
   const time = new FakeTime()
-  const jobs: { id: string; name: string; precheck: { command: string } }[] = []
+  const jobs: { id: string; name: string; enabled: boolean; precheck?: { command: string } }[] = []
   const runs: { precheckResult: { stdout: string; completedAt: number } }[] = []
   const alerts: AlertNotice[] = []
   const cli = new FakeCli(time, (args): Reply => {
@@ -71,8 +71,13 @@ function setup(options: { worktrees?: unknown[]; refuse?: string; settings?: Rec
     if (what === 'worktree list') return okResult(envelope({ worktrees: options.worktrees ?? [{ id: 'repo-1::/srv/copy', isMainWorktree: false }, { id: 'repo-1::/srv/app', isMainWorktree: true }] }))
     if (what === 'automations list') return okResult(envelope({ automations: [{ id: 'other', name: JOB_NAME, precheck: { command: 'true' } }, ...jobs] }))
     if (what === 'automations create') {
-      const job = { id: `job-${jobs.length + 1}`, name: args[args.indexOf('--name') + 1]!, precheck: { command: args[args.indexOf('--precheck') + 1]! } }
+      const job = { id: `job-${jobs.length + 1}`, name: args[args.indexOf('--name') + 1]!, enabled: !args.includes('--disabled'), ...(options.dropsCheck ? {} : { precheck: { command: args[args.indexOf('--precheck') + 1]! } }) }
       jobs.push(job)
+      return okResult(envelope({ automation: job }))
+    }
+    if (what === 'automations edit') {
+      const job = jobs.find((j) => j.id === args[2])!
+      job.enabled = args.includes('--enabled')
       return okResult(envelope({ automation: job }))
     }
     if (what === 'automations remove') {
@@ -117,6 +122,8 @@ describe('the switch for one server', () => {
     assert.equal(await s.disks.switch('srv', true), true)
     await s.disks.switch('srv', true)
     assert.equal(s.jobs.length, 1)
+    assert.equal(s.jobs[0]!.enabled, true)
+    assert.ok(s.cli.calls.find((c) => c.args[1] === 'create')!.args.includes('--disabled'), 'made switched off, then looked at')
     const create = s.cli.calls.find((c) => c.args[1] === 'create')!.args
     assert.equal(create[create.indexOf('--precheck') + 1], READ_COMMAND)
     assert.equal(create[create.indexOf('--prompt') + 1], JOB_PROMPT)
@@ -175,6 +182,32 @@ describe('the switch for one server', () => {
     await quiet.go(400)
     assert.equal(quiet.server().serverDisks!.problem, 'quiet')
     assert.equal(quiet.server().disks, undefined, 'an old reading does not stand for now')
+  })
+
+  test('a server that does not keep the check never runs the automation, and it goes at once', async () => {
+    const s = setup({ dropsCheck: true })
+    await s.go(30)
+    assert.equal(await s.disks.switch('srv', true), false)
+    assert.equal(s.jobs.length, 0)
+    assert.equal(s.cli.count((a) => a[1] === 'edit'), 0, 'never switched on')
+    assert.equal(s.server().serverDisks!.problem, 'failed')
+  })
+
+  test('one that cannot be switched on is not left behind', async () => {
+    const s = setup({ refuse: 'automations edit' })
+    await s.go(30)
+    assert.equal(await s.disks.switch('srv', true), false)
+    assert.equal(s.jobs.length, 0)
+  })
+
+  test('a server that refuses the removal is asked again later and later', async () => {
+    const s = setup({ refuse: 'automations remove' })
+    await s.go(30)
+    await s.disks.switch('srv', true)
+    s.pluginArrives()
+    await s.go(600)
+    const asked = s.cli.count((a) => a[1] === 'remove')
+    assert.ok(asked >= 3 && asked <= 5, `${asked} times in ten minutes`)
   })
 
   test('once KOS Monitor on the server reports its disks, the automation goes by itself', async () => {
