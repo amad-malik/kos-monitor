@@ -114,7 +114,7 @@ body {
 .fm {
   display: block;
   width: 100%;
-  min-width: 220px;
+  min-width: 170px;
   max-width: 700px;
   padding: 0 clamp(8px, 4%, 14px) 16px;
   background: var(--fm-bg);
@@ -2083,4 +2083,11 @@ body {
 }
 .fm-foot-link[aria-disabled='true']:hover {
   color: var(--fm-muted-fg);
+}
+
+/* So narrow that the name would be cut to a letter: the name matters more than its label. */
+@media (max-width: 239px) {
+  .fm-detail-name-row .fm-tag {
+    display: none;
+  }
 }

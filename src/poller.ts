@@ -22,7 +22,6 @@
 // with no panel open (watch mode); one that stops answering while it is elevated is marked `lost`.
 import type { AlertNotice, LostEvent, MemoryReading } from './alerts.ts'
 import { DiskMonitor } from './disk-monitor.ts'
-import type { ServerEntry, ServerReading } from './server-disks.ts'
 import { DEFAULT_DISK_SETTINGS, type DiskSettings } from './settings.ts'
 import {
   assessBeacon,
@@ -40,7 +39,7 @@ import { beaconMemoryOf, beaconPoint, historyPointOf, mergeMachine } from './mer
 import { readProcessLog, type ProcessRecord } from './process-line.ts'
 import { largestProcess } from './processes.ts'
 import { t } from '../panel/i18n.mjs'
-import type { BeaconRecord, DiagnosticsSample, FleetMode, LocalSample, LostReading, MacMemory, MachineState, ServerDisksState, TopProcess } from './model.ts'
+import type { BeaconRecord, DiagnosticsSample, FleetMode, LocalSample, LostReading, MacMemory, MachineState, TopProcess } from './model.ts'
 import {
   findPluginKeys,
   parseDiagnostics,
@@ -160,9 +159,6 @@ export type RemoteProcessLine = {
   largest: TopProcess | null
 }
 
-/** A reading of a server's disk automation (one a minute) stands for the server this long. */
-export const SERVER_READING_MAX_AGE_MS = 4 * 60_000
-
 type Feed = 'diag' | 'keys' | 'beacon' | 'status'
 type Lane = 'main' | 'probe'
 
@@ -218,9 +214,6 @@ type Slot = {
   pointSeq: number
   history: HistoryRing
   diskMonitor: DiskMonitor
-  /** The newest reading of its disk automation, and when it was taken (local clock). */
-  server: { reading: ServerReading; at: number } | null
-  serverDisks: ServerDisksState | null
   state: MachineState
   lastLocalT: number | null
   /** Per worker run in its log, the highest beacon sequence already judged for alerts. */
@@ -391,30 +384,9 @@ export class FleetPoller {
 
 
 
-  /** The paired machines, for src/server-disks.ts. */
-  serverEntries(): ServerEntry[] {
-    return [...this.slots.values()].filter((slot) => slot.kind === 'remote').map((slot) => ({
-      id: slot.id, online: slot.status === 'online', hasOwnDisks: slot.beaconFresh && !!slot.latest?.system?.disk
-    }))
-  }
-
-  /** A new reading of a server's disk automation; `t` is the server's time. */
-  onServerReading(id: string, t: number, reading: ServerReading): void {
-    const slot = this.slots.get(id)
-    if (!slot || slot.kind !== 'remote') return
-    const now = this.deps.now()
-    slot.server = { reading, at: slot.offsetMs === null ? now : Math.min(now, t - slot.offsetMs) }
-    this.remerge(slot, false)
-    this.changed()
-  }
-
-  onServerDisks(id: string, state: ServerDisksState | null): void {
-    const slot = this.slots.get(id)
-    if (!slot || JSON.stringify(state) === JSON.stringify(slot.serverDisks)) return
-    slot.serverDisks = state
-    if (!state?.on) slot.server = null
-    this.remerge(slot, false)
-    this.changed()
+  /** The paired machines that answer, for src/server-disks.ts. */
+  onlineRemotes(): string[] {
+    return [...this.slots.values()].filter((slot) => slot.kind === 'remote' && slot.status === 'online').map((slot) => slot.id)
   }
 
   stop(): void {
@@ -1202,8 +1174,6 @@ export class FleetPoller {
       pointSeq: 0,
       history: new HistoryRing(),
       diskMonitor: new DiskMonitor(),
-      server: null,
-      serverDisks: null,
       state: null as unknown as MachineState,
       lastLocalT: null,
       judged: new Map(),
@@ -1245,7 +1215,6 @@ export class FleetPoller {
     }
     const staleLocalDiag = slot.kind === 'local' && slot.diagAt !== null && now - slot.diagAt > this.localDiagMaxAge(now)
     const wasWatched = slot.watch
-    const server = !slot.beaconFresh && slot.server && now - slot.server.at <= SERVER_READING_MAX_AGE_MS ? slot.server : null
     slot.state = mergeMachine({
       id: slot.id,
       name: slot.name,
@@ -1273,7 +1242,6 @@ export class FleetPoller {
             }
           : null,
       lost: slot.lost,
-      server: server?.reading ?? null,
       health: this.settings.health,
       memoryRules: this.settings.memoryRules,
       platform: slot.kind === 'local' ? (this.deps.localPlatform ?? null) : null,
@@ -1284,8 +1252,7 @@ export class FleetPoller {
     })
     const diskAt = slot.kind === 'local'
       ? slot.lastSeenAt
-      : slot.beaconFresh && slot.latest && slot.offsetMs !== null ? Math.min(now, slot.latest.t - slot.offsetMs) : (server?.at ?? null)
-    if (slot.serverDisks) slot.state.serverDisks = slot.serverDisks
+      : slot.beaconFresh && slot.latest && slot.offsetMs !== null ? Math.min(now, slot.latest.t - slot.offsetMs) : null
     const diskSettings = this.settings.disks ?? DEFAULT_DISK_SETTINGS
     if (diskAt !== null && slot.state.online) {
       const disks = slot.diskMonitor.observe(slot.state.system?.disk, diskAt, slot, diskSettings,

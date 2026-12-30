@@ -299,15 +299,6 @@ export function createFleetBinding(orca, options = {}) {
       .catch(() => false)
   }
 
-  /** The switch for a server's disks: true when the worker took the request. */
-  function serverDisks(id, on) {
-    if (disposed) return Promise.resolve(false)
-    return plugin
-      .request('fleet.serverDisks', { id, on }, { timeoutMs: REQUEST_TIMEOUT_MS })
-      .then((answer) => Boolean(answer && answer.ok))
-      .catch(() => false)
-  }
-
 
   /** One machine's processes (`fleet.processes`): the answer, or `{ state: 'error', error }`. */
   function processes(id) {
@@ -362,7 +353,6 @@ export function createFleetBinding(orca, options = {}) {
     current: view,
     refresh,
     retry,
-    serverDisks,
     processes,
     watchProcesses,
     subscribe(listener) {
@@ -702,16 +692,6 @@ function environmentArg(machine, options = {}) {
   if (safeMachineName(name) && !options.ambiguous && typedName(name) !== LOCAL_SELECTOR) return `--environment "${name}"`
   if (SAFE_ID.test(id)) return `--environment=${id}`
   return null
-}
-
-const SERVER_DISK_PROBLEMS = ['project', 'failed', 'system', 'unreadable', 'quiet']
-/** The switch for reading a server's disks (src/server-disks.ts); null while nothing is known. */
-function serverDisksOf(state) {
-  if (!state || typeof state.on !== 'boolean') return null
-  return {
-    on: state.on, switching: state.switching === true, arrived: state.arrived === true,
-    problem: SERVER_DISK_PROBLEMS.includes(state.problem) ? state.problem : null
-  }
 }
 
 export function installCommand(machine, options = {}) {
@@ -1133,7 +1113,7 @@ function toMachine(m, thresholds, now, context) {
     id: String(m.id),
     name: plainText(m.name || m.id),
     address: typeof m.address === 'string' ? plainText(m.address) : null,
-    disks: online ? diskDetailsOf(m.disks) : [],
+    disks: online && !basic ? diskDetailsOf(m.disks) : [],
     kind: local ? 'local' : 'remote',
     local,
     status,
@@ -1194,7 +1174,6 @@ function toMachine(m, thresholds, now, context) {
     orca: m.orca && finite(m.orca.cpu) ? { cpuPct: m.orca.cpu / Math.max(1, cores ?? 1), memBytes: finite(m.orca.memory) ? m.orca.memory : null } : null,
     workspaces: online ? workspacesOf(m.workspaces, cores) : [],
     install: !local && online && basic ? installHintOf(m, context, isMac) : null,
-    serverDisks: !local && online && basic ? serverDisksOf(m.serverDisks) : null,
     // The KOS Monitor it runs: this computer's is the panel's own; a paired machine's, from its
     // beacon (one that names none is older than FIRST_VERSIONED). withParity() adds the rest.
     fleetMonitor: local

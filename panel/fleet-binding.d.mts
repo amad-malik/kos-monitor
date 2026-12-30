@@ -40,8 +40,6 @@ export type FleetBinding = {
   refresh(): Promise<void>
   /** "Retry connection": true when the worker took the request. */
   retry(id: string): Promise<boolean>
-  /** Puts the disk automation on a paired server, or takes it away. */
-  serverDisks(id: string, on: boolean): Promise<boolean>
   /** One machine's processes (`fleet.processes`), or `{ state: 'error', error }`. */
   processes(id: string): Promise<ProcessList | { state: 'error'; error: string; machineId: string }>
   /** Asks for one machine's processes now and every `intervalMs` while the panel is visible;
@@ -119,7 +117,6 @@ export type MachineModel = {
   name: string
   address: string | null
   disks: import('../src/model.ts').DiskDetail[]
-  serverDisks: import('../src/model.ts').ServerDisksState | null
   kind: 'local' | 'remote'
   local: boolean
   status: 'online' | 'offline' | 'connecting'

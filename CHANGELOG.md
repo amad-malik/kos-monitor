@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+- The switch for the disks of a server is gone again. The disks come from the plugin on the server itself, with KOS 0.2.29. An automation that 0.1.2 put on a server is taken away by itself.
+- A very narrow panel is no longer cut at the right.
+- The README says on which computer the install command is typed.
+
 ## 0.1.2
 
 - Disks of a paired Linux server without a window, already with KOS 0.2.28: size, free space, growth, traffic, wait and busy time of every disk, and measured processor load, once a minute. A switch for each server puts one automation there and takes it away again. The warnings for low free space and busy disks work with it.

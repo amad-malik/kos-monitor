@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KOS Monitor</title><!-- Built by npm run panel, sources 2bcee505e74faf448e5a81fc0534f8b2ffbf75db0494dcd1866f6b9d62d9e410 --><style>/* Fleet Monitor panel, after the visual design (Main.dc.html).
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KOS Monitor</title><!-- Built by npm run panel, sources 3878f2f6017c65e0888ad54b51d58f9a0663de396ec08578b1cd254a1db1dd33 --><style>/* Fleet Monitor panel, after the visual design (Main.dc.html).
  *
  * Colours: Orca bakes the user's theme into every frame as --orca-* variables (a style element on
  * :root, ahead of this file) and puts a `light` or `dark` class on <html>. This file never sets an
@@ -114,7 +114,7 @@ body {
 .fm {
   display: block;
   width: 100%;
-  min-width: 220px;
+  min-width: 170px;
   max-width: 700px;
   padding: 0 clamp(8px, 4%, 14px) 16px;
   background: var(--fm-bg);
@@ -2083,6 +2083,13 @@ body {
 }
 .fm-foot-link[aria-disabled='true']:hover {
   color: var(--fm-muted-fg);
+}
+
+/* So narrow that the name would be cut to a letter: the name matters more than its label. */
+@media (max-width: 239px) {
+  .fm-detail-name-row .fm-tag {
+    display: none;
+  }
 }</style></head><body><main id="app" class="fm"></main><script type="module">
 
 // panel/colors.mjs
@@ -2462,19 +2469,6 @@ var en_default = {
     "view.ws.memory": "Memory",
     "view.ws.aria": "{name}: CPU {cpu}, memory {mem}",
     "view.ws.repo": "{name} ({repo})",
-    "view.serverDisks.offer": "Show the disks of this server",
-    "view.serverDisks.on": "Its disks are read once a minute",
-    "view.serverDisks.waiting": "Disk reading is on. The first reading comes within about two minutes",
-    "view.serverDisks.what": "KOS Monitor puts one automation on this server, “{name}”. Once a minute it reads disk space, disk activity and processor load. It changes nothing else, opens no port and starts no harness. You can take it away here at any time.",
-    "view.serverDisks.start": "Switch on",
-    "view.serverDisks.stop": "Take it away",
-    "view.serverDisks.busy": "Asking the server…",
-    "view.serverDisks.placed": "The automation “{name}” stands on this server. Do not press Run now there: that would start a harness for one short answer.",
-    "view.serverDisks.problem.project": "This server has no project yet. Add one there, then switch this on.",
-    "view.serverDisks.problem.failed": "The server did not accept it. Try again, or look at Automations on that server.",
-    "view.serverDisks.problem.system": "This works only on Linux servers.",
-    "view.serverDisks.problem.unreadable": "The server answered, but its disks could not be read.",
-    "view.serverDisks.problem.quiet": "No reading has arrived for some minutes. Look whether the automation “{name}” is still on.",
     "view.install.absent": "Install KOS Monitor on this machine for measured CPU, activity and processes",
     "view.install.absentMac": "Install KOS Monitor on this machine for real RAM usage, activity and processes",
     "view.install.installed": "KOS Monitor is installed on this machine but not running",
@@ -2898,19 +2892,6 @@ var zh_CN_default = {
     "view.ws.memory": "内存",
     "view.ws.aria": "{name}：CPU {cpu}，内存 {mem}",
     "view.ws.repo": "{name}（{repo}）",
-    "view.serverDisks.offer": "显示此服务器的磁盘",
-    "view.serverDisks.on": "每分钟读取一次磁盘",
-    "view.serverDisks.waiting": "磁盘读取已开启，首次读数约在两分钟内到达",
-    "view.serverDisks.what": "KOS Monitor 会在此服务器上放置一个自动化“{name}”。它每分钟读取磁盘空间、磁盘活动和处理器负载，不更改其他任何内容，不打开端口，也不启动 harness。您可以随时在这里移除它。",
-    "view.serverDisks.start": "开启",
-    "view.serverDisks.stop": "移除",
-    "view.serverDisks.busy": "正在询问服务器…",
-    "view.serverDisks.placed": "自动化“{name}”位于此服务器上。请勿在那里点击“立即运行”：那会为一句简短的回答启动 harness。",
-    "view.serverDisks.problem.project": "此服务器还没有项目。请先在那里添加一个，再开启。",
-    "view.serverDisks.problem.failed": "服务器未接受。请重试，或查看该服务器上的自动化。",
-    "view.serverDisks.problem.system": "仅适用于 Linux 服务器。",
-    "view.serverDisks.problem.unreadable": "服务器已应答，但无法读取其磁盘。",
-    "view.serverDisks.problem.quiet": "已有几分钟没有读数。请查看自动化“{name}”是否仍然开启。",
     "view.install.absent": "在这台机器上安装 KOS Monitor，可获得实测 CPU、活动和进程",
     "view.install.absentMac": "在这台机器上安装 KOS Monitor，可获得真实内存使用、活动和进程",
     "view.install.installed": "这台机器已安装 KOS Monitor，但未运行",
@@ -3334,19 +3315,6 @@ var zh_Hant_default = {
     "view.ws.memory": "記憶體",
     "view.ws.aria": "{name}：CPU {cpu}，記憶體 {mem}",
     "view.ws.repo": "{name}（{repo}）",
-    "view.serverDisks.offer": "顯示此伺服器的磁碟",
-    "view.serverDisks.on": "每分鐘讀取一次磁碟",
-    "view.serverDisks.waiting": "磁碟讀取已開啟，首次讀數約在兩分鐘內送達",
-    "view.serverDisks.what": "KOS Monitor 會在此伺服器上放置一個自動化「{name}」。它每分鐘讀取磁碟空間、磁碟活動和處理器負載，不變更其他任何內容，不開啟連接埠，也不啟動 harness。您可以隨時在這裡移除它。",
-    "view.serverDisks.start": "開啟",
-    "view.serverDisks.stop": "移除",
-    "view.serverDisks.busy": "正在詢問伺服器…",
-    "view.serverDisks.placed": "自動化「{name}」位於此伺服器上。請勿在那裡按「立即執行」：那會為一句簡短的回答啟動 harness。",
-    "view.serverDisks.problem.project": "此伺服器還沒有專案。請先在那裡新增一個，再開啟。",
-    "view.serverDisks.problem.failed": "伺服器未接受。請重試，或查看該伺服器上的自動化。",
-    "view.serverDisks.problem.system": "僅適用於 Linux 伺服器。",
-    "view.serverDisks.problem.unreadable": "伺服器已回應，但無法讀取其磁碟。",
-    "view.serverDisks.problem.quiet": "已有幾分鐘沒有讀數。請查看自動化「{name}」是否仍然開啟。",
     "view.install.absent": "在這台機器上安裝 KOS Monitor，即可取得實測的 CPU、活動和行程",
     "view.install.absentMac": "在這台機器上安裝 KOS Monitor，即可取得實際的 RAM 用量、活動和行程",
     "view.install.installed": "這台機器已安裝 KOS Monitor，但未在執行",
@@ -3770,19 +3738,6 @@ var ko_default = {
     "view.ws.memory": "메모리",
     "view.ws.aria": "{name}: CPU {cpu}, 메모리 {mem}",
     "view.ws.repo": "{name} ({repo})",
-    "view.serverDisks.offer": "이 서버의 디스크 보기",
-    "view.serverDisks.on": "디스크를 1분마다 읽고 있습니다",
-    "view.serverDisks.waiting": "디스크 읽기가 켜져 있습니다. 첫 값은 약 2분 안에 도착합니다",
-    "view.serverDisks.what": "KOS Monitor가 이 서버에 자동화 “{name}” 하나를 둡니다. 1분마다 디스크 공간, 디스크 활동, 프로세서 부하를 읽습니다. 그 밖에는 아무것도 바꾸지 않고, 포트를 열지 않으며, 하네스를 시작하지 않습니다. 언제든지 여기서 제거할 수 있습니다.",
-    "view.serverDisks.start": "켜기",
-    "view.serverDisks.stop": "제거",
-    "view.serverDisks.busy": "서버에 묻는 중…",
-    "view.serverDisks.placed": "자동화 “{name}”이(가) 이 서버에 있습니다. 거기서 “지금 실행”을 누르지 마세요. 짧은 답변 하나를 위해 하네스가 시작됩니다.",
-    "view.serverDisks.problem.project": "이 서버에는 아직 프로젝트가 없습니다. 서버에서 추가한 뒤 켜세요.",
-    "view.serverDisks.problem.failed": "서버가 받아들이지 않았습니다. 다시 시도하거나 그 서버의 자동화를 확인하세요.",
-    "view.serverDisks.problem.system": "Linux 서버에서만 작동합니다.",
-    "view.serverDisks.problem.unreadable": "서버가 응답했지만 디스크를 읽을 수 없었습니다.",
-    "view.serverDisks.problem.quiet": "몇 분 동안 값이 오지 않았습니다. 자동화 “{name}”이(가) 아직 켜져 있는지 확인하세요.",
     "view.install.absent": "측정된 CPU, 활동, 프로세스를 보려면 이 머신에 KOS Monitor를 설치하세요",
     "view.install.absentMac": "실제 RAM 사용량, 활동, 프로세스를 보려면 이 머신에 KOS Monitor를 설치하세요",
     "view.install.installed": "이 머신에 KOS Monitor가 설치되어 있지만 실행되고 있지 않습니다",
@@ -4206,19 +4161,6 @@ var ja_default = {
     "view.ws.memory": "メモリ",
     "view.ws.aria": "{name}: CPU {cpu}、メモリ {mem}",
     "view.ws.repo": "{name}（{repo}）",
-    "view.serverDisks.offer": "このサーバーのディスクを表示",
-    "view.serverDisks.on": "ディスクを1分ごとに読み取っています",
-    "view.serverDisks.waiting": "ディスクの読み取りはオンです。最初の値は約2分以内に届きます",
-    "view.serverDisks.what": "KOS Monitor はこのサーバーにオートメーション「{name}」を1つ置きます。1分ごとにディスクの空き容量、ディスクの動作、プロセッサの負荷を読み取ります。ほかには何も変更せず、ポートを開かず、ハーネスも起動しません。ここでいつでも取り除けます。",
-    "view.serverDisks.start": "オンにする",
-    "view.serverDisks.stop": "取り除く",
-    "view.serverDisks.busy": "サーバーに問い合わせ中…",
-    "view.serverDisks.placed": "オートメーション「{name}」はこのサーバーにあります。そこで「今すぐ実行」を押さないでください。短い返答のためにハーネスが起動します。",
-    "view.serverDisks.problem.project": "このサーバーにはまだプロジェクトがありません。サーバー側で追加してからオンにしてください。",
-    "view.serverDisks.problem.failed": "サーバーが受け付けませんでした。もう一度試すか、そのサーバーのオートメーションを確認してください。",
-    "view.serverDisks.problem.system": "Linux サーバーでのみ動作します。",
-    "view.serverDisks.problem.unreadable": "サーバーは応答しましたが、ディスクを読み取れませんでした。",
-    "view.serverDisks.problem.quiet": "数分間、値が届いていません。オートメーション「{name}」がまだオンか確認してください。",
     "view.install.absent": "実測の CPU、アクティビティ、プロセスを表示するには、このマシンに KOS Monitor をインストールしてください",
     "view.install.absentMac": "実際の RAM 使用量、アクティビティ、プロセスを表示するには、このマシンに KOS Monitor をインストールしてください",
     "view.install.installed": "このマシンには KOS Monitor がインストールされていますが、実行されていません",
@@ -4646,19 +4588,6 @@ var es_default = {
     "view.ws.memory": "Memoria",
     "view.ws.aria": "{name}: CPU {cpu}, memoria {mem}",
     "view.ws.repo": "{name} ({repo})",
-    "view.serverDisks.offer": "Mostrar los discos de este servidor",
-    "view.serverDisks.on": "Sus discos se leen una vez por minuto",
-    "view.serverDisks.waiting": "La lectura de discos está activada. La primera lectura llega en unos dos minutos",
-    "view.serverDisks.what": "KOS Monitor pone una automatización en este servidor, «{name}». Una vez por minuto lee el espacio y la actividad de los discos y la carga del procesador. No cambia nada más, no abre ningún puerto y no inicia ningún harness. Puede quitarla aquí en cualquier momento.",
-    "view.serverDisks.start": "Activar",
-    "view.serverDisks.stop": "Quitar",
-    "view.serverDisks.busy": "Preguntando al servidor…",
-    "view.serverDisks.placed": "La automatización «{name}» está en este servidor. No pulse «Ejecutar ahora» allí: iniciaría un harness para una respuesta breve.",
-    "view.serverDisks.problem.project": "Este servidor aún no tiene ningún proyecto. Añada uno allí y active esto después.",
-    "view.serverDisks.problem.failed": "El servidor no lo aceptó. Inténtelo de nuevo o mire las automatizaciones de ese servidor.",
-    "view.serverDisks.problem.system": "Solo funciona en servidores Linux.",
-    "view.serverDisks.problem.unreadable": "El servidor respondió, pero no se pudieron leer sus discos.",
-    "view.serverDisks.problem.quiet": "No llega ninguna lectura desde hace unos minutos. Compruebe si la automatización «{name}» sigue activada.",
     "view.install.absent": "Instala KOS Monitor en esta máquina para ver la CPU medida, la actividad y los procesos",
     "view.install.absentMac": "Instala KOS Monitor en esta máquina para ver el uso real de RAM, la actividad y los procesos",
     "view.install.installed": "KOS Monitor está instalado en esta máquina, pero no se está ejecutando",
@@ -5092,19 +5021,6 @@ var fr_default = {
     "view.ws.memory": "Mémoire",
     "view.ws.aria": "{name} : CPU {cpu}, mémoire {mem}",
     "view.ws.repo": "{name} ({repo})",
-    "view.serverDisks.offer": "Afficher les disques de ce serveur",
-    "view.serverDisks.on": "Ses disques sont lus une fois par minute",
-    "view.serverDisks.waiting": "La lecture des disques est activée. La première mesure arrive d’ici deux minutes environ",
-    "view.serverDisks.what": "KOS Monitor place une automatisation sur ce serveur, « {name} ». Une fois par minute, elle lit l’espace et l’activité des disques et la charge du processeur. Elle ne change rien d’autre, n’ouvre aucun port et ne lance aucun harness. Vous pouvez la retirer ici à tout moment.",
-    "view.serverDisks.start": "Activer",
-    "view.serverDisks.stop": "Retirer",
-    "view.serverDisks.busy": "Demande au serveur…",
-    "view.serverDisks.placed": "L’automatisation « {name} » se trouve sur ce serveur. N’y appuyez pas sur « Exécuter maintenant » : cela lancerait un harness pour une courte réponse.",
-    "view.serverDisks.problem.project": "Ce serveur n’a pas encore de projet. Ajoutez-en un là-bas, puis activez ceci.",
-    "view.serverDisks.problem.failed": "Le serveur ne l’a pas accepté. Réessayez ou regardez les automatisations de ce serveur.",
-    "view.serverDisks.problem.system": "Cela ne fonctionne que sur les serveurs Linux.",
-    "view.serverDisks.problem.unreadable": "Le serveur a répondu, mais ses disques n’ont pas pu être lus.",
-    "view.serverDisks.problem.quiet": "Aucune mesure depuis quelques minutes. Vérifiez si l’automatisation « {name} » est toujours activée.",
     "view.install.absent": "Installez KOS Monitor sur cette machine pour obtenir le CPU mesuré, l’activité et les processus",
     "view.install.absentMac": "Installez KOS Monitor sur cette machine pour obtenir l’utilisation réelle de la RAM, l’activité et les processus",
     "view.install.installed": "KOS Monitor est installé sur cette machine, mais ne s’exécute pas",
@@ -5536,19 +5452,6 @@ var pt_default = {
     "view.ws.memory": "Memória",
     "view.ws.aria": "{name}: CPU {cpu}, memória {mem}",
     "view.ws.repo": "{name} ({repo})",
-    "view.serverDisks.offer": "Mostrar os discos deste servidor",
-    "view.serverDisks.on": "Os discos são lidos uma vez por minuto",
-    "view.serverDisks.waiting": "A leitura dos discos está ligada. A primeira leitura chega em cerca de dois minutos",
-    "view.serverDisks.what": "O KOS Monitor coloca uma automação neste servidor, “{name}”. Uma vez por minuto lê o espaço e a atividade dos discos e a carga do processador. Não altera mais nada, não abre nenhuma porta e não inicia nenhum harness. Pode retirá-la aqui a qualquer momento.",
-    "view.serverDisks.start": "Ligar",
-    "view.serverDisks.stop": "Retirar",
-    "view.serverDisks.busy": "A perguntar ao servidor…",
-    "view.serverDisks.placed": "A automação “{name}” está neste servidor. Não carregue em “Executar agora” lá: iniciaria um harness para uma resposta curta.",
-    "view.serverDisks.problem.project": "Este servidor ainda não tem nenhum projeto. Adicione um lá e depois ligue isto.",
-    "view.serverDisks.problem.failed": "O servidor não aceitou. Tente de novo ou veja as automações desse servidor.",
-    "view.serverDisks.problem.system": "Só funciona em servidores Linux.",
-    "view.serverDisks.problem.unreadable": "O servidor respondeu, mas não foi possível ler os discos.",
-    "view.serverDisks.problem.quiet": "Não chega nenhuma leitura há alguns minutos. Veja se a automação “{name}” ainda está ligada.",
     "view.install.absent": "Instale o KOS Monitor nesta máquina para ver CPU medida, atividade e processos",
     "view.install.absentMac": "Instale o KOS Monitor nesta máquina para ver o uso real de RAM, atividade e processos",
     "view.install.installed": "O KOS Monitor está instalado nesta máquina, mas não está em execução",
@@ -5986,19 +5889,6 @@ var ru_default = {
     "view.ws.memory": "Память",
     "view.ws.aria": "{name}: CPU {cpu}, память {mem}",
     "view.ws.repo": "{name} ({repo})",
-    "view.serverDisks.offer": "Показать диски этого сервера",
-    "view.serverDisks.on": "Диски считываются раз в минуту",
-    "view.serverDisks.waiting": "Чтение дисков включено. Первые данные придут примерно через две минуты",
-    "view.serverDisks.what": "KOS Monitor создаёт на этом сервере одну автоматизацию, «{name}». Раз в минуту она считывает место на дисках, их активность и загрузку процессора. Больше ничего не меняет, не открывает портов и не запускает harness. Убрать её можно здесь в любое время.",
-    "view.serverDisks.start": "Включить",
-    "view.serverDisks.stop": "Убрать",
-    "view.serverDisks.busy": "Запрос к серверу…",
-    "view.serverDisks.placed": "Автоматизация «{name}» находится на этом сервере. Не нажимайте там «Запустить сейчас»: это запустит harness ради одного короткого ответа.",
-    "view.serverDisks.problem.project": "На этом сервере ещё нет проекта. Добавьте его там, затем включите здесь.",
-    "view.serverDisks.problem.failed": "Сервер не принял запрос. Попробуйте ещё раз или посмотрите автоматизации на том сервере.",
-    "view.serverDisks.problem.system": "Это работает только на серверах Linux.",
-    "view.serverDisks.problem.unreadable": "Сервер ответил, но прочитать его диски не удалось.",
-    "view.serverDisks.problem.quiet": "Уже несколько минут нет данных. Проверьте, включена ли автоматизация «{name}».",
     "view.install.absent": "Установите KOS Monitor на эту машину, чтобы видеть измеренный CPU, активность и процессы",
     "view.install.absentMac": "Установите KOS Monitor на эту машину, чтобы видеть реальное использование RAM, активность и процессы",
     "view.install.installed": "KOS Monitor установлен на этой машине, но не запущен",
@@ -6430,19 +6320,6 @@ var tr_default = {
     "view.ws.memory": "Bellek",
     "view.ws.aria": "{name}: CPU {cpu}, bellek {mem}",
     "view.ws.repo": "{name} ({repo})",
-    "view.serverDisks.offer": "Bu sunucunun disklerini göster",
-    "view.serverDisks.on": "Diskleri dakikada bir okunuyor",
-    "view.serverDisks.waiting": "Disk okuma açık. İlk okuma yaklaşık iki dakika içinde gelir",
-    "view.serverDisks.what": "KOS Monitor bu sunucuya tek bir otomasyon koyar: “{name}”. Dakikada bir disk alanını, disk etkinliğini ve işlemci yükünü okur. Başka hiçbir şeyi değiştirmez, port açmaz ve harness başlatmaz. İstediğiniz zaman buradan kaldırabilirsiniz.",
-    "view.serverDisks.start": "Aç",
-    "view.serverDisks.stop": "Kaldır",
-    "view.serverDisks.busy": "Sunucuya soruluyor…",
-    "view.serverDisks.placed": "“{name}” otomasyonu bu sunucuda duruyor. Orada “Şimdi çalıştır”a basmayın: kısa bir yanıt için harness başlatır.",
-    "view.serverDisks.problem.project": "Bu sunucuda henüz proje yok. Orada bir proje ekleyin, sonra bunu açın.",
-    "view.serverDisks.problem.failed": "Sunucu kabul etmedi. Yeniden deneyin veya o sunucudaki otomasyonlara bakın.",
-    "view.serverDisks.problem.system": "Bu yalnızca Linux sunucularında çalışır.",
-    "view.serverDisks.problem.unreadable": "Sunucu yanıt verdi ama diskleri okunamadı.",
-    "view.serverDisks.problem.quiet": "Birkaç dakikadır okuma gelmedi. “{name}” otomasyonunun hâlâ açık olup olmadığına bakın.",
     "view.install.absent": "Ölçülen CPU, etkinlik ve işlemler için KOS Monitor’ı bu makineye yükleyin",
     "view.install.absentMac": "Gerçek RAM kullanımı, etkinlik ve işlemler için KOS Monitor’ı bu makineye yükleyin",
     "view.install.installed": "KOS Monitor bu makinede yüklü ama çalışmıyor",
@@ -6869,19 +6746,6 @@ var de_default = {
     "view.ws.memory": "Speicher",
     "view.ws.aria": "{name}: CPU {cpu}, Speicher {mem}",
     "view.ws.repo": "{name} ({repo})",
-    "view.serverDisks.offer": "Die Festplatten dieses Servers zeigen",
-    "view.serverDisks.on": "Seine Festplatten werden jede Minute gelesen",
-    "view.serverDisks.waiting": "Das Lesen der Festplatten ist an. Der erste Wert kommt in etwa zwei Minuten",
-    "view.serverDisks.what": "KOS Monitor legt auf diesem Server eine Automation an, „{name}“. Sie liest jede Minute Speicherplatz, Festplattenaktivität und Prozessorlast. Sonst ändert sie nichts, öffnet keinen Port und startet kein Harness. Hier lässt sie sich jederzeit wieder entfernen.",
-    "view.serverDisks.start": "Einschalten",
-    "view.serverDisks.stop": "Entfernen",
-    "view.serverDisks.busy": "Server wird gefragt…",
-    "view.serverDisks.placed": "Die Automation „{name}“ steht auf diesem Server. Dort nicht auf „Jetzt ausführen“ drücken: Das würde ein Harness für eine kurze Antwort starten.",
-    "view.serverDisks.problem.project": "Dieser Server hat noch kein Projekt. Dort eines anlegen, dann hier einschalten.",
-    "view.serverDisks.problem.failed": "Der Server hat es nicht angenommen. Noch einmal versuchen oder dort unter Automationen nachsehen.",
-    "view.serverDisks.problem.system": "Das geht nur auf Linux-Servern.",
-    "view.serverDisks.problem.unreadable": "Der Server hat geantwortet, aber seine Festplatten konnten nicht gelesen werden.",
-    "view.serverDisks.problem.quiet": "Seit einigen Minuten kam kein Wert. Nachsehen, ob die Automation „{name}“ noch an ist.",
     "view.install.absent": "Installiere KOS Monitor auf diesem Rechner für gemessene CPU, Aktivität und Prozesse",
     "view.install.absentMac": "Installiere KOS Monitor auf diesem Rechner für echte RAM-Belegung, Aktivität und Prozesse",
     "view.install.installed": "KOS Monitor ist auf diesem Rechner installiert, läuft aber nicht",
@@ -7389,10 +7253,6 @@ function createFleetBinding(orca, options = {}) {
     if (disposed) return Promise.resolve(false);
     return plugin.request("fleet.retry", { id }, { timeoutMs: REQUEST_TIMEOUT_MS }).then((answer) => Boolean(answer && answer.ok)).catch(() => false);
   }
-  function serverDisks(id, on) {
-    if (disposed) return Promise.resolve(false);
-    return plugin.request("fleet.serverDisks", { id, on }, { timeoutMs: REQUEST_TIMEOUT_MS }).then((answer) => Boolean(answer && answer.ok)).catch(() => false);
-  }
   function processes(id) {
     if (disposed) return Promise.resolve({ state: "error", error: "disposed", machineId: id });
     return plugin.request("fleet.processes", { id }, { timeoutMs: REQUEST_TIMEOUT_MS }).then((answer) => answer && typeof answer === "object" ? answer : { state: "error", error: t("bind.badAnswer"), machineId: id }).catch((err) => ({ state: "error", error: err && (err.code || err.message) || t("bind.requestFailed"), machineId: id }));
@@ -7431,7 +7291,6 @@ function createFleetBinding(orca, options = {}) {
     current: view,
     refresh,
     retry,
-    serverDisks,
     processes,
     watchProcesses,
     subscribe(listener) {
@@ -7657,16 +7516,6 @@ function environmentArg(machine, options = {}) {
   if (safeMachineName(name) && !options.ambiguous && typedName(name) !== LOCAL_SELECTOR) return `--environment "${name}"`;
   if (SAFE_ID.test(id)) return `--environment=${id}`;
   return null;
-}
-var SERVER_DISK_PROBLEMS = ["project", "failed", "system", "unreadable", "quiet"];
-function serverDisksOf(state) {
-  if (!state || typeof state.on !== "boolean") return null;
-  return {
-    on: state.on,
-    switching: state.switching === true,
-    arrived: state.arrived === true,
-    problem: SERVER_DISK_PROBLEMS.includes(state.problem) ? state.problem : null
-  };
 }
 function installCommand(machine, options = {}) {
   const launcher = LAUNCHERS.includes(options.launcher) ? options.launcher : "orca";
@@ -7984,7 +7833,7 @@ function toMachine(m, thresholds, now, context) {
     id: String(m.id),
     name: plainText(m.name || m.id),
     address: typeof m.address === "string" ? plainText(m.address) : null,
-    disks: online ? diskDetailsOf(m.disks) : [],
+    disks: online && !basic ? diskDetailsOf(m.disks) : [],
     kind: local ? "local" : "remote",
     local,
     status,
@@ -8045,7 +7894,6 @@ function toMachine(m, thresholds, now, context) {
     orca: m.orca && finite(m.orca.cpu) ? { cpuPct: m.orca.cpu / Math.max(1, cores2 ?? 1), memBytes: finite(m.orca.memory) ? m.orca.memory : null } : null,
     workspaces: online ? workspacesOf(m.workspaces, cores2) : [],
     install: !local && online && basic ? installHintOf(m, context, isMac) : null,
-    serverDisks: !local && online && basic ? serverDisksOf(m.serverDisks) : null,
     // The KOS Monitor it runs: this computer's is the panel's own; a paired machine's, from its
     // beacon (one that names none is older than FIRST_VERSIONED). withParity() adds the rest.
     fleetMonitor: local ? context.version ? { version: context.version, legacy: false, outdated: false, newest: null, newestOn: null, update: updateCommand(m, context) } : null : online && !basic ? { ...remoteVersion(m.beacon), outdated: false, newest: null, newestOn: null, update: updateCommand(m, context) } : null,
@@ -9109,7 +8957,7 @@ function suggestOf(machine) {
   return { name: top.name, memory: top.memBytes, ageSec };
 }
 function toActivityModel({ machine, list, ui = { sort: "cpu", query: "" }, now }) {
-  const live = machine.online && (machine.tier === "full" || machine.disks?.length > 0);
+  const live = machine.online && machine.tier === "full";
   const tiles = live ? tilesOf(machine, now) : { network: null, disk: null, gpu: null, battery: null };
   const processes = live ? processesOf(machine, list, ui, now) : null;
   const tabs = live && (processes !== null || Object.values(tiles).some(Boolean) || machine.disks?.length > 0);
@@ -10787,34 +10635,6 @@ function versionWarning(m, ui) {
     fm.update ? commandBox(m, ui, fm.update) : h("p", { class: "fm-note" }, t(m.local ? "view.version.updateLocal" : "view.version.updateRemote"))
   );
 }
-var DISKS_BODY_ID = "fm-server-disks-body";
-var DISKS_JOB = "KOS Monitor: disk reading";
-function serverDisksRow(m, ui) {
-  const { on, switching, arrived, problem } = m.serverDisks;
-  const open = ui.disksOpen.has(m.id) || problem !== null;
-  const name = DISKS_JOB;
-  return h(
-    "div",
-    { class: open ? "fm-install is-open" : "fm-install", "data-key": "server-disks" },
-    h(
-      "button",
-      { type: "button", class: "fm-install-toggle fm-ghost", "data-action": "disks-row", "data-id": m.id, "aria-expanded": open ? "true" : "false", "aria-controls": DISKS_BODY_ID },
-      h("span", { class: "fm-install-text" }, t(on ? arrived ? "view.serverDisks.on" : "view.serverDisks.waiting" : "view.serverDisks.offer")),
-      iconChevron()
-    ),
-    h(
-      "div",
-      { class: "fm-install-body", id: DISKS_BODY_ID, hidden: !open },
-      problem ? h("p", { class: "fm-error-text", role: "status" }, t(`view.serverDisks.problem.${problem}`, { name })) : null,
-      h("p", {}, t(on ? "view.serverDisks.placed" : "view.serverDisks.what", { name })),
-      h(
-        "button",
-        { type: "button", class: "fm-btn fm-ghost", "data-action": on ? "disks-off" : "disks-on", "data-id": m.id, "aria-disabled": switching ? "true" : null },
-        t(switching ? "view.serverDisks.busy" : on ? "view.serverDisks.stop" : "view.serverDisks.start")
-      )
-    )
-  );
-}
 function installRow(m, ui) {
   const open = ui.installOpen.has(m.id);
   return h(
@@ -10968,7 +10788,6 @@ function detail(m, ui, now, act, list, fahrenheit) {
     if (warning) sections.push(warning);
     sections.push(cpuSection(m, now), memorySection(m, now, act?.suggest ?? null));
     if (m.workspaces.length > 0) sections.push(workspacesSection(m));
-    if (m.serverDisks) sections.push(serverDisksRow(m, ui));
     if (m.install) sections.push(installRow(m, ui));
     const facts = systemFacts(m, fahrenheit, appName);
     if (facts.length > 0) sections.push(factsSection("System", t("view.system"), facts));
@@ -11004,7 +10823,6 @@ function mountFleetView(root2, {
     nav: { view: "overview", id: null },
     pairOpen: false,
     installOpen: /* @__PURE__ */ new Set(),
-    disksOpen: /* @__PURE__ */ new Set(),
     copied: /* @__PURE__ */ new Map(),
     copyFailed: /* @__PURE__ */ new Set(),
     retrying: /* @__PURE__ */ new Set(),
@@ -11345,15 +11163,6 @@ function mountFleetView(root2, {
         if (ui.installOpen.has(id)) ui.installOpen.delete(id);
         else ui.installOpen.add(id);
         draw();
-        break;
-      case "disks-row":
-        if (ui.disksOpen.has(id)) ui.disksOpen.delete(id);
-        else ui.disksOpen.add(id);
-        draw();
-        break;
-      case "disks-on":
-      case "disks-off":
-        void binding.serverDisks?.(id, target.getAttribute("data-action") === "disks-on");
         break;
       case "copy":
         copy(id);

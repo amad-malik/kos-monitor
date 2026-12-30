@@ -13,7 +13,7 @@ import type { CliInfo, LocalSample } from './model.ts'
 import { openOwnPanel, pluginKeyFromPath, SHOW_COMMAND_ID } from './open-panel.ts'
 import { isPluginKey } from './bounds.ts'
 import { FleetPoller, LOCAL_ID } from './poller.ts'
-import { ServerDisks } from './server-disks.ts'
+import { ServerDisksCleanup } from './server-disks.ts'
 import { readSettings, type FleetSettings } from './settings.ts'
 import { WorkerLanguage } from './language.ts'
 import { STATUS_BAR_ID, statusBarView, type StatusBarView } from './status-bar.ts'
@@ -292,15 +292,7 @@ export async function startFleetMonitor(orca: WorkerOrca, deps: MonitorDeps): Pr
     settings
   )
   poller = activePoller
-  /** Disks of servers without a window, by a person's switch for each server. */
-  const serverDisks = new ServerDisks({
-    run: runner.run,
-    now: deps.now,
-    servers: () => activePoller.serverEntries(),
-    onReading: (id, t, reading) => activePoller.onServerReading(id, t, reading),
-    onState: (id, state) => activePoller.onServerDisks(id, state),
-    log: (message) => logOnce('server disks', message)
-  })
+  const cleanup = new ServerDisksCleanup({ run: runner.run, now: deps.now, servers: () => activePoller.onlineRemotes() })
   bridge = new PanelBridge({
     source: activePoller,
     post: (payload) => orca.panels.post('fleet.update', payload),
@@ -360,15 +352,6 @@ export async function startFleetMonitor(orca: WorkerOrca, deps: MonitorDeps): Pr
       if (!id) throw Object.assign(new Error('fleet.retry needs { id }'), { code: 'invalid_params' })
       activePoller.heartbeat()
       return { ok: activePoller.retry(id) }
-    }),
-    // A person's press only: puts the disk automation on a paired server, or takes it away.
-    orca.panels.handle('fleet.serverDisks', (input) => {
-      const { id, on } = (input && typeof input === 'object' ? input : {}) as { id?: unknown; on?: unknown }
-      if (typeof id !== 'string' || typeof on !== 'boolean') throw Object.assign(new Error('fleet.serverDisks needs { id, on }'), { code: 'invalid_params' })
-      activePoller.heartbeat()
-      // The server's answer can take longer than a panel waits: it comes with the machine's state.
-      void serverDisks.switch(id, on)
-      return { ok: true }
     })
   )
 
@@ -454,7 +437,7 @@ export async function startFleetMonitor(orca: WorkerOrca, deps: MonitorDeps): Pr
   syncPublishing()
   const tickTimer = deps.setInterval(() => {
     activePoller.tick()
-    if (activePoller.mode() === 'fast' || !idleWhenSlow()) serverDisks.tick()
+    if (activePoller.mode() === 'fast' || !idleWhenSlow()) void cleanup.tick()
   }, TICK_MS)
   activePoller.tick()
   scheduleStatus()
@@ -478,7 +461,7 @@ export async function startFleetMonitor(orca: WorkerOrca, deps: MonitorDeps): Pr
       deps.dispose?.()
       if (statusTimer !== null) deps.clearTimeout(statusTimer)
       activeBridge.dispose()
-      serverDisks.stop()
+      cleanup.stop()
       activePoller.stop()
       runner.stop()
       for (const d of disposables) d.dispose()

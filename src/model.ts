@@ -453,26 +453,11 @@ export type BeaconState = {
   version?: string | null
 }
 
-/** Reading a server's disks through an automation there (src/server-disks.ts). */
-export type ServerDisksState = {
-  /** The automation stands on the server. */
-  on: boolean
-  /** A person has just pressed the switch and the server has not answered yet. */
-  switching?: true
-  /** At least one reading has arrived. */
-  arrived: boolean
-  /** `project`: no place on the server for it. `failed`: the server refused or did not answer.
-   *  `system`: not Linux. `unreadable`: an answer without disks. `quiet`: no reading for minutes. */
-  problem: 'project' | 'failed' | 'system' | 'unreadable' | 'quiet' | null
-}
-
 export type MachineState = {
   id: string
   name: string
   address?: string
   disks?: DiskDetail[]
-  /** Absent while not known, and on this computer. */
-  serverDisks?: ServerDisksState
   kind: 'local' | 'remote'
   tier: Tier
   status: 'connecting' | 'online' | 'offline'
