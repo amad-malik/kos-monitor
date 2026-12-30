@@ -174,6 +174,8 @@ export default {
     'view.lost.goneTitle': '{name} dejó de responder',
     'view.lost.staleWhy': 'Orca sigue conectado a ella, pero las lecturas de KOS Monitor dejaron de llegar mientras le faltaba memoria. Puede que se esté quedando sin memoria.',
     'view.lost.goneWhy': 'Dejó de responder mientras le faltaba memoria. Puede que se haya quedado sin memoria y se haya bloqueado.',
+    'view.spark.collecting': 'recopilando…',
+    'view.spark.minutes': '{count} min',
     'view.chart.scrub': '{what}, minuto a minuto',
     'view.chart.nowUnknown': 'valor actual desconocido',
     'view.chart.now': 'ahora {pct}%',

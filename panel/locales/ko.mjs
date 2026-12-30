@@ -170,6 +170,8 @@ export default {
     'view.lost.goneTitle': '{name} 응답 없음',
     'view.lost.staleWhy': 'Orca에서는 여전히 연결되지만, 메모리가 부족한 동안 KOS Monitor 측정값이 더 이상 들어오지 않았습니다. 메모리가 고갈되고 있을 수 있습니다.',
     'view.lost.goneWhy': '메모리가 부족한 동안 응답이 멈췄습니다. 메모리가 고갈되어 멈췄을 수 있습니다.',
+    'view.spark.collecting': '수집 중…',
+    'view.spark.minutes': '{count}분',
     'view.chart.scrub': '{what}, 분 단위',
     'view.chart.nowUnknown': '현재 알 수 없음',
     'view.chart.now': '현재 {pct}%',

@@ -170,6 +170,8 @@ export default {
     'view.lost.goneTitle': '{name} が応答しなくなりました',
     'view.lost.staleWhy': 'Orca からは到達できますが、メモリが不足している間に KOS Monitor の測定値が届かなくなりました。メモリが尽きかけている可能性があります。',
     'view.lost.goneWhy': 'メモリが不足している間に応答しなくなりました。メモリを使い果たしてフリーズした可能性があります。',
+    'view.spark.collecting': '収集中…',
+    'view.spark.minutes': '{count} 分',
     'view.chart.scrub': '{what}（1 分ごと）',
     'view.chart.nowUnknown': '現在値不明',
     'view.chart.now': '現在 {pct}%',

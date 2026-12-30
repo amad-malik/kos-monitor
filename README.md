@@ -15,7 +15,7 @@ kos plugin install amad-malik/kos-monitor
 
 or in KOS: **Settings → Plugins**, add from Git with the address `https://github.com/amad-malik/kos-monitor`. KOS shows the access the plugin asks for and starts it only after you approve it. Then open **Show KOS Monitor** from the command list or choose **Monitor** in the status bar. On Linux the command may be called `kos-ide`.
 
-The plugin also runs in Orca 1.4.248 or newer: `orca plugin install amad-malik/kos-monitor`.
+The plugin also runs in Orca 1.4.274 or newer: `orca plugin install amad-malik/kos-monitor`.
 
 ### What works from which version
 

@@ -255,13 +255,30 @@ function pairHint(open, launcher) {
   )
 }
 
-/** A card's sparkline of one metric's last 30 minutes, each part in the colour of its level (where
- *  the metric is judged). A zero line runs under it all: a machine with a few minutes of history
- *  draws only at the right-hand end, and the line says the rest is time not yet seen. */
+/** What a sparkline shows of a machine seen for a short time only: the time since its first reading,
+ *  from SHORTEST_SPARK_MS up to the whole 30 minutes. Over the full window its first minutes were a
+ *  dot at the right-hand end of an empty line. Null while there is no second reading to draw to. */
+const SHORTEST_SPARK_MS = 2 * 60_000
+export function sparkWindow(trend, now) {
+  const times = [...(trend?.points ?? []), trend?.live].filter((p) => Number.isFinite(p?.t) && Number.isFinite(p?.v)).map((p) => p.t)
+  if (new Set(times).size < 2) return null
+  return Math.min(WINDOW_MS, Math.max(SHORTEST_SPARK_MS, now - Math.min(...times)))
+}
+
+/** A card's sparkline of one metric's last 30 minutes, or of the time since its first reading, each
+ *  part in the colour of its level (where the metric is judged). While it is shorter than 30 minutes
+ *  a note says how long it is, or that readings are still being collected. */
 function spark(metricModel, now, key) {
-  return chartSlot(
-    { kind: 'spark', frame: frameOf(metricModel.trend, now, WINDOW_MS), rule: metricModel.rule, label: null, current: currentOf(metricModel) },
-    { class: 'fm-spark-box', 'data-key': key }
+  const seen = sparkWindow(metricModel.trend, now)
+  const note = seen === null ? t('view.spark.collecting') : seen < WINDOW_MS - 60_000 ? t('view.spark.minutes', { count: Math.max(1, Math.round(seen / 60_000)) }) : null
+  return h(
+    'span',
+    { class: 'fm-spark-wrap', 'data-key': `${key}-wrap` },
+    chartSlot(
+      { kind: 'spark', frame: frameOf(metricModel.trend, now, seen ?? WINDOW_MS), rule: metricModel.rule, label: null, current: currentOf(metricModel) },
+      { class: 'fm-spark-box', 'data-key': key }
+    ),
+    note ? h('span', { class: 'fm-spark-note', 'aria-hidden': 'true' }, note) : null
   )
 }
 

@@ -113,34 +113,34 @@ function systemOf(id, scene) {
 const P = (name, cpu, memMib, energy, pid, user, minutes) => ({ name: name.slice(0, 16), cpu, mem: memMib * MIB, energy, pid, user, minutes })
 
 const MBP = [
-  P('node', 86.4, 2150, 48.6, 48211, 'sam', 192),
-  P('Google Chrome Helper (Renderer)', 49.6, 1434, 21.3, 5127, 'sam', 1800),
+  P('node', 86.4, 2150, 48.6, 48211, 'robin', 192),
+  P('Google Chrome Helper (Renderer)', 49.6, 1434, 21.3, 5127, 'robin', 1800),
   P('WindowServer', 33.6, 1126, 14.8, 412, '_windowserver', 8760),
-  P('claude', 25.6, 812, 12.4, 51873, 'sam', 47),
-  P('Orca Helper (Renderer)', 19.2, 946, 9.7, 2291, 'sam', 2940),
-  P('rust-analyzer', 14.4, 3277, 6.1, 30412, 'sam', 340),
-  P('python3.12', 12.8, 4710, 5.4, 44790, 'sam', 1560),
-  P('Google Chrome', 9.6, 688, 4.2, 5098, 'sam', 1800),
-  P('Google Chrome Helper (GPU)', 8, 412, 3.9, 5121, 'sam', 1800),
-  P('postgres', 6.4, 312, 1.8, 1184, 'sam', 8760),
+  P('claude', 25.6, 812, 12.4, 51873, 'robin', 47),
+  P('Orca Helper (Renderer)', 19.2, 946, 9.7, 2291, 'robin', 2940),
+  P('rust-analyzer', 14.4, 3277, 6.1, 30412, 'robin', 340),
+  P('python3.12', 12.8, 4710, 5.4, 44790, 'robin', 1560),
+  P('Google Chrome', 9.6, 688, 4.2, 5098, 'robin', 1800),
+  P('Google Chrome Helper (GPU)', 8, 412, 3.9, 5121, 'robin', 1800),
+  P('postgres', 6.4, 312, 1.8, 1184, 'robin', 8760),
   P('kernel_task', 4.8, 942, 0, 0, 'root', 8760),
-  P('Orca', 4.8, 418, 2.2, 2274, 'sam', 2940),
-  P('node', 3.2, 486, 1.4, 48377, 'sam', 192),
+  P('Orca', 4.8, 418, 2.2, 2274, 'robin', 2940),
+  P('node', 3.2, 486, 1.4, 48377, 'robin', 192),
   P('mds_stores', 3.2, 264, 1.1, 611, 'root', 8760),
-  P('esbuild', 1.6, 96, 0.8, 48290, 'sam', 192),
-  P('Google Chrome Helper (Renderer)', 1.6, 508, 0.6, 5340, 'sam', 544),
-  P('redis-server', 1.6, 44, 0.4, 1201, 'sam', 8760),
-  P('node', 1.6, 318, 0.5, 39902, 'sam', 1620),
-  P('Finder', 0.8, 212, 0.3, 688, 'sam', 8760),
-  P('Google Chrome Helper (Renderer)', 0.6, 356, 0.2, 6012, 'sam', 151),
+  P('esbuild', 1.6, 96, 0.8, 48290, 'robin', 192),
+  P('Google Chrome Helper (Renderer)', 1.6, 508, 0.6, 5340, 'robin', 544),
+  P('redis-server', 1.6, 44, 0.4, 1201, 'robin', 8760),
+  P('node', 1.6, 318, 0.5, 39902, 'robin', 1620),
+  P('Finder', 0.8, 212, 0.3, 688, 'robin', 8760),
+  P('Google Chrome Helper (Renderer)', 0.6, 356, 0.2, 6012, 'robin', 151),
   P('fseventsd', 0.5, 38, 0.1, 371, 'root', 8760),
-  P('zsh', 0.3, 6, 0, 48102, 'sam', 194),
+  P('zsh', 0.3, 6, 0, 48102, 'robin', 194),
   P('launchd', 0.3, 22, 0.1, 1, 'root', 8760),
-  P('nginx', 0.2, 12, 0, 1310, 'sam', 8760),
-  P('Terminal', 0.2, 148, 0.1, 902, 'sam', 8760),
-  P('Google Chrome Helper (Renderer)', 0, 212, 0, 6377, 'sam', 41),
-  P('Google Chrome Helper', 0, 84, 0, 5133, 'sam', 1800),
-  P('chrome_crashpad_handler', 0, 4, 0, 5110, 'sam', 1800)
+  P('nginx', 0.2, 12, 0, 1310, 'robin', 8760),
+  P('Terminal', 0.2, 148, 0.1, 902, 'robin', 8760),
+  P('Google Chrome Helper (Renderer)', 0, 212, 0, 6377, 'robin', 41),
+  P('Google Chrome Helper', 0, 84, 0, 5133, 'robin', 1800),
+  P('chrome_crashpad_handler', 0, 4, 0, 5110, 'robin', 1800)
 ]
 
 const STUDIO = [
@@ -207,7 +207,7 @@ function columns(rows, now) {
 /** A `fleet.processes` answer for a machine of the sample fleet, as the worker gives it. */
 export function sampleProcesses(id, now = Date.now()) {
   const list = (rows, over) => ({ machineId: id, state: 'ok', reason: null, scope: 'full', takenAt: now - 1_000, ageMs: 1_000, cpuWindowMs: 5_000, memAgeMs: 0, energyWindowMs: 5_000, total: rows.length, columns: columns(rows, now), ...over })
-  if (id === 'mbp') return list([...MBP, ...filler(412 - MBP.length, 20_000, 'sam')])
+  if (id === 'mbp') return list([...MBP, ...filler(412 - MBP.length, 20_000, 'robin')])
   if (id === 'studio') return list([...STUDIO, ...filler(60 - STUDIO.length, 40_000, 'ci')], { scope: 'top', total: 387, takenAt: now - 8_000 })
   if (id === 'mini') return list([...MINI, ...filler(60 - MINI.length, 50_000, 'ci')], { scope: 'top', total: 214, takenAt: now - 8_000 })
   return { machineId: id, state: 'unavailable', reason: 'not-mac', scope: 'full', takenAt: null, total: null, columns: columns([], now) }

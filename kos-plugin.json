@@ -12,7 +12,7 @@
   "license": "MIT",
   "icon": "media/icon.png",
   "engines": {
-    "kos": ">=1.4.248"
+    "kos": ">=1.4.274"
   },
   "pluginApi": 1,
   "main": "src/worker.ts",
@@ -21,7 +21,11 @@
       {
         "id": "fleet",
         "title": "KOS Monitor",
-        "icon": "gauge",
+        "icon": {
+          "path": "M5.6 14A8 8 0 1 1 18.4 14M12 11L15.2 7.5M4 17H20V21H4ZM16.5 19H17",
+          "viewBox": "0 0 24 24",
+          "mode": "stroke"
+        },
         "entry": "panel/index.html",
         "ui": "html"
       }

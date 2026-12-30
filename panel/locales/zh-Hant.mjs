@@ -170,6 +170,8 @@ export default {
     'view.lost.goneTitle': '{name} 已無回應',
     'view.lost.staleWhy': 'Orca 仍連得到它，但在它記憶體不足時，KOS Monitor 的讀數就不再傳來。它可能即將耗盡記憶體。',
     'view.lost.goneWhy': '它在記憶體不足時停止回應。它可能已耗盡記憶體而當機。',
+    'view.spark.collecting': '收集中…',
+    'view.spark.minutes': '{count} 分鐘',
     'view.chart.scrub': '{what}，逐分鐘',
     'view.chart.nowUnknown': '目前未知',
     'view.chart.now': '目前 {pct}%',

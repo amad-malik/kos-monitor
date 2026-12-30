@@ -180,6 +180,8 @@ export default {
     'view.lost.goneTitle': '{name} не отвечает',
     'view.lost.staleWhy': 'Orca по-прежнему связывается с этой машиной, но показания KOS Monitor с неё перестали поступать, когда ей не хватало памяти. Возможно, память у неё заканчивается.',
     'view.lost.goneWhy': 'Машина перестала отвечать, когда ей не хватало памяти. Возможно, память закончилась и система зависла.',
+    'view.spark.collecting': 'сбор данных…',
+    'view.spark.minutes': '{count} мин',
     'view.chart.scrub': '{what}, поминутно',
     'view.chart.nowUnknown': 'сейчас неизвестно',
     'view.chart.now': 'сейчас {pct}%',

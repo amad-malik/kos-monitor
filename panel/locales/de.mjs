@@ -173,6 +173,8 @@ export default {
     'view.lost.goneTitle': '{name} antwortet nicht mehr',
     'view.lost.staleWhy': 'Orca erreicht den Rechner noch, aber während sein Speicher knapp war, kamen keine Messwerte von KOS Monitor mehr an. Möglicherweise geht ihm der Speicher aus.',
     'view.lost.goneWhy': 'Der Rechner hat nicht mehr geantwortet, während sein Speicher knapp war. Möglicherweise ist ihm der Speicher ausgegangen und er hängt.',
+    'view.spark.collecting': 'sammelt…',
+    'view.spark.minutes': '{count} Min.',
     'view.chart.scrub': '{what}, Minute für Minute',
     'view.chart.nowUnknown': 'aktuell unbekannt',
     'view.chart.now': 'aktuell {pct}%',

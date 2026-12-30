@@ -38,3 +38,6 @@ export type FleetViewHandle = {
 }
 
 export function mountFleetView(root: HTMLElement, options: FleetViewOptions): FleetViewHandle
+
+/** The time a card's sparkline covers: since the first reading, 2 to 30 minutes; null before a second reading. */
+export function sparkWindow(trend: unknown, now: number): number | null

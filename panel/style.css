@@ -533,6 +533,20 @@ body {
  * Each chart is an island: chart-view.mjs draws its inside. A chart without a rule is drawn in its
  * metric's tone (currentColor); with one, each part of the line takes its level's colour from a
  * gradient, so the stroke and fill come from attributes, never from here. */
+.fm-spark-wrap {
+  position: relative;
+  display: block;
+}
+/* How much time a young curve covers, until it covers all of its 30 minutes. */
+.fm-spark-note {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--fm-muted-fg);
+  pointer-events: none;
+}
 .fm-spark-box {
   position: relative;
   display: block;

@@ -176,6 +176,8 @@ export default {
     'view.lost.goneTitle': '{name} ne répond plus',
     'view.lost.staleWhy': 'Orca parvient toujours à la joindre, mais les relevés de KOS Monitor ont cessé d’arriver alors qu’elle manquait de mémoire. Elle est peut-être à court de mémoire.',
     'view.lost.goneWhy': 'Elle a cessé de répondre alors qu’elle manquait de mémoire. Elle a peut-être épuisé sa mémoire et s’est bloquée.',
+    'view.spark.collecting': 'collecte…',
+    'view.spark.minutes': '{count} min',
     'view.chart.scrub': '{what}, minute par minute',
     'view.chart.nowUnknown': 'valeur actuelle inconnue',
     'view.chart.now': 'actuellement {pct}%',

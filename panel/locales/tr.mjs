@@ -173,6 +173,8 @@ export default {
     'view.lost.goneTitle': '{name} yanıt vermiyor',
     'view.lost.staleWhy': 'Orca hâlâ ona ulaşıyor, ancak belleği azken KOS Monitor’ın oradan gelen ölçümleri kesildi. Belleği tükeniyor olabilir.',
     'view.lost.goneWhy': 'Belleği azken yanıt vermeyi bıraktı. Belleği tükenip donmuş olabilir.',
+    'view.spark.collecting': 'toplanıyor…',
+    'view.spark.minutes': '{count} dk',
     'view.chart.scrub': '{what}, dakika dakika',
     'view.chart.nowUnknown': 'şu an bilinmiyor',
     'view.chart.now': 'şu an {pct}%',

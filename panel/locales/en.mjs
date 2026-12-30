@@ -174,6 +174,8 @@ export default {
     'view.lost.goneTitle': '{name} stopped answering',
     'view.lost.staleWhy': 'Orca still reaches it, but KOS Monitor’s readings from it stopped arriving while its memory was short. It may be running out of memory.',
     'view.lost.goneWhy': 'It stopped answering while its memory was short. It may have run out of memory and locked up.',
+    'view.spark.collecting': 'collecting…',
+    'view.spark.minutes': '{count} min',
     'view.chart.scrub': '{what}, minute by minute',
     'view.chart.nowUnknown': 'now unknown',
     'view.chart.now': 'now {pct}%',
