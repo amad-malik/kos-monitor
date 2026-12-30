@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5
+
+- The README says what is different when KOS brings the monitor along: it starts by itself, without asking, and by default writes readings with process names and their owners into its own log on this computer. It also says how to switch off the monitor, or only these readings. The program is the same as 0.1.4.
+
 ## 0.1.4
 
 - A disk that is almost full is said on the computer's card, instead of OK: **Disk almost full**, with its name and what is free. Yellow at or below the limit in the settings (10% free), red below 5%. The line in the status bar says the same.

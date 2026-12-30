@@ -15,6 +15,15 @@ kos plugin install amad-malik/kos-monitor
 
 or in KOS: **Settings → Plugins**, add from Git with the address `https://github.com/amad-malik/kos-monitor`. KOS shows the access the plugin asks for and starts it only after you approve it. Then open **Show KOS Monitor** from the command list or choose **Monitor** in the status bar. On Linux the command may be called `kos-ide`.
 
+### When KOS brings the monitor along
+
+Newer versions of KOS contain KOS Monitor. **Settings → Plugins** then shows it as built in, and there is nothing to install. This built-in copy **starts by itself, without asking**, on the desktop and on a server without a window.
+
+By default it also writes readings of this computer, **including the names of running processes and their owners**, into its own plugin log on this computer. Your own paired computers read them from there; nothing goes to anybody else.
+
+- **Switch the monitor off:** **Settings → Plugins**, or `kos plugin disable amad-malik.kaidera-monitor`. It stays off after a restart and after an update of KOS.
+- **Keep the monitor, but write no readings:** turn off **Publish this machine’s readings** in its settings. Your other computers then see only the Basic level of this one.
+
 The plugin also runs in Orca 1.4.274 or newer: `orca plugin install amad-malik/kos-monitor`.
 
 ### What works from which version
@@ -38,7 +47,7 @@ Changed settings do not come along: set them again. Readings of the last minutes
 
 ## Paired servers
 
-Pair the server in your app first. The panel finds saved pairs automatically. A paired computer that runs the KOS app shows its full readings once the plugin is installed there too; run the command for the app that owns the pair. A server without a window refuses this up to KOS 0.2.28. Use the exact name shown by `environment list`.
+Pair the server in your app first. The panel finds saved pairs automatically. A paired computer that runs the KOS app shows its full readings once the plugin runs there too: installed and approved by you, or built into KOS and started by itself; run the command for the app that owns the pair. A server without a window refuses this up to KOS 0.2.28. Use the exact name shown by `environment list`.
 
 ```sh
 kos plugin install amad-malik/kos-monitor --environment "<server name>"
@@ -78,7 +87,7 @@ Type this on the computer that has the server paired, for example your Mac: the 
 
 A server without a window shows the **Basic** level up to KOS 0.2.28 and provides no disk readings there.
 
-The worker runs under the app user. It reads operating-system counters and uses the app CLI for paired diagnostics. It can write its own settings and diagnostic log and show desktop notifications. Published process readings can include process names and owners; they contain no command-line arguments or file contents. The plugin does not contact an external service. Installing it from Git is a separate action by the app.
+The worker runs under the app user. It reads operating-system counters and uses the app CLI for paired diagnostics. It can write its own settings and diagnostic log and show desktop notifications. Published process readings, on by default, can include process names and owners; they contain no command-line arguments or file contents. The plugin does not contact an external service. Installing it from Git is a separate action by the app.
 
 Capacity comes from the local filesystems. Linux activity comes from the kernel's block-device counters, Windows activity from available disk performance counters, and macOS activity from the storage driver. Where the system supplies no figure, the panel says **Not reported**. If the system can't associate filesystem space with a device's traffic, the volume and device appear separately. The fill rate needs several readings at the same capacity. Slow or unreadable volumes may be omitted, and history resets when the plugin restarts.
 
