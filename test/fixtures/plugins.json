@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "result": {
+    "plugins": [
+      {
+        "pluginKey": "examplevendor.some-theme",
+        "name": "Some Theme",
+        "publisher": "examplevendor",
+        "status": "idle",
+        "isDev": false,
+        "hasWorker": false
+      },
+      {
+        "pluginKey": "example-owner.kaidera-monitor",
+        "name": "KOS Monitor",
+        "publisher": "example-owner",
+        "status": "idle",
+        "isDev": false,
+        "hasWorker": true
+      },
+      {
+        "pluginKey": "local.kaidera-monitor",
+        "name": "KOS Monitor",
+        "publisher": "local",
+        "status": "running",
+        "isDev": true,
+        "hasWorker": true
+      },
+      {
+        "pluginKey": "someone.kaidera-monitor-extra",
+        "name": "Not this one",
+        "publisher": "someone",
+        "status": "running",
+        "isDev": false,
+        "hasWorker": true
+      }
+    ]
+  }
+}
