@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6
+
+- An open panel no longer keeps its old readings after the monitor or its server was started again. In KOS in a browser it did so until it was opened anew; now it fetches the new readings within a few seconds.
+
 ## 0.1.5
 
 - The README says what is different when KOS brings the monitor along: it starts by itself, without asking, and by default writes readings with process names and their owners into its own log on this computer. It also says how to switch off the monitor, or only these readings. The program is the same as 0.1.4.

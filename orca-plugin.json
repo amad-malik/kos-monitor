@@ -3,7 +3,7 @@
   "execution": "trusted-worker",
   "id": "kaidera-monitor",
   "name": "KOS Monitor",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "See CPU, memory, disk space and disk warnings on this computer and on paired servers.",
   "author": {
     "name": "amad-malik"

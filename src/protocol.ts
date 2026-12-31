@@ -9,8 +9,9 @@ declare module 'orca' {
   interface PluginRequests {
     /** The whole fleet with its history. Counts as a heartbeat. */
     'fleet.snapshot': { input: { locale?: string } | undefined; output: FleetSnapshot }
-    /** "A panel is open": keeps fast polling on for about 15 s more. */
-    'fleet.heartbeat': { input: { locale?: string } | undefined; output: { ok: true; mode: 'fast' | 'slow'; seq: number } }
+    /** "A panel is open": keeps fast polling on for about 15 s more. `run` is the snapshot's: a
+     *  different one means the worker restarted, and the panel fetches again. */
+    'fleet.heartbeat': { input: { locale?: string } | undefined; output: { ok: true; mode: 'fast' | 'slow'; seq: number; run: string } }
     /** "Retry connection" on an offline machine: read it now rather than after its back-off. */
     'fleet.retry': { input: { id: string }; output: { ok: boolean } }
     /** One machine's processes: this computer's whole list (read while asked), or a paired Mac's

@@ -331,7 +331,7 @@ export async function startFleetMonitor(orca: WorkerOrca, deps: MonitorDeps): Pr
     orca.panels.handle('fleet.heartbeat', (input) => {
       noteLocale(input)
       activePoller.heartbeat()
-      return { ok: true as const, mode: activePoller.mode(), seq: activeBridge.currentSeq }
+      return { ok: true as const, mode: activePoller.mode(), seq: activeBridge.currentSeq, run: runId }
     }),
     // This computer's whole process list (read only while asked), or a paired Mac's newest top
     // list with its age. Counts as a heartbeat: a panel is open.

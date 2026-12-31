@@ -270,11 +270,17 @@ export function createFleetBinding(orca, options = {}) {
       refresh()
       return
     }
+    const asked = model
     plugin
       .request('fleet.heartbeat', requestInput(), { timeoutMs: REQUEST_TIMEOUT_MS })
       .then((answer) => {
+        if (!model || !answer || typeof answer.seq !== 'number') return
+        // A restarted worker counts from 1 again, and where no posts arrive (KOS in a browser) this
+        // answer is all that tells of it. An older worker names no run: its seq went back instead,
+        // measured against the model of the asking, as a post may overtake the answer.
+        const restarted = typeof answer.run === 'string' ? answer.run !== model.run : answer.seq < Math.min(asked.seq, model.seq)
         // Posts can be dropped; a worker well ahead of us means a re-fetch.
-        if (model && answer && typeof answer.seq === 'number' && answer.seq > model.seq + 2) refresh()
+        if (restarted || answer.seq > model.seq + 2) refresh()
       })
       .catch(() => {})
   }

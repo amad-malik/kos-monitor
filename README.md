@@ -28,7 +28,7 @@ The plugin also runs in Orca 1.4.274 or newer: `orca plugin install amad-malik/k
 
 ### What works from which version
 
-| | KOS 0.2.28 | KOS 0.2.29, not released yet |
+| | KOS 0.2.28 | From KOS 0.2.29 |
 | --- | --- | --- |
 | This computer, Mac and Linux: processor, memory, every disk with size, free space, growth and load, and warnings | yes | yes |
 | A paired computer with the KOS app open and this plugin installed there | yes | yes |

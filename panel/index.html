@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KOS Monitor</title><!-- Built by npm run panel, sources d34e557bd010fa886a7e1c32ea5e7418c64e20bb4fd2ec2a59baa49292a8c25c --><style>/* Fleet Monitor panel, after the visual design (Main.dc.html).
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KOS Monitor</title><!-- Built by npm run panel, sources b127d0b329dcb0ce952708197130865ac63b9d48f7653ca156e876f284595266 --><style>/* Fleet Monitor panel, after the visual design (Main.dc.html).
  *
  * Colours: Orca bakes the user's theme into every frame as --orca-* variables (a style element on
  * :root, ahead of this file) and puts a `light` or `dark` class on <html>. This file never sets an
@@ -7258,8 +7258,11 @@ function createFleetBinding(orca, options = {}) {
       refresh();
       return;
     }
+    const asked = model;
     plugin.request("fleet.heartbeat", requestInput(), { timeoutMs: REQUEST_TIMEOUT_MS }).then((answer) => {
-      if (model && answer && typeof answer.seq === "number" && answer.seq > model.seq + 2) refresh();
+      if (!model || !answer || typeof answer.seq !== "number") return;
+      const restarted = typeof answer.run === "string" ? answer.run !== model.run : answer.seq < Math.min(asked.seq, model.seq);
+      if (restarted || answer.seq > model.seq + 2) refresh();
     }).catch(() => {
     });
   }

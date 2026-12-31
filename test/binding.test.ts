@@ -11,11 +11,12 @@ function readyView(view: FleetView): FleetReadyView {
   return view
 }
 
-function fakeOrca(options: { snapshots?: unknown[]; heartbeatSeq?: () => number; failSnapshot?: boolean } = {}) {
+function fakeOrca(options: { snapshots?: unknown[]; heartbeatSeq?: () => number; heartbeatRun?: () => string; failSnapshot?: boolean } = {}) {
   const handlers = new Map<string, Handler>()
   const requests: string[] = []
   const inputs: unknown[] = []
   let snapshotIndex = 0
+  let servedSeq = 0
   const orca: FleetOrca = {
     plugin: {
       request: async (name: string, input?: unknown) => {
@@ -24,9 +25,11 @@ function fakeOrca(options: { snapshots?: unknown[]; heartbeatSeq?: () => number;
         if (name === 'fleet.snapshot') {
           if (options.failSnapshot) throw Object.assign(new Error('worker down'), { code: 'unavailable' })
           const list = options.snapshots ?? []
-          return list[Math.min(snapshotIndex++, list.length - 1)]
+          const served = list[Math.min(snapshotIndex++, list.length - 1)]
+          servedSeq = (served as { seq?: number } | undefined)?.seq ?? 0
+          return served
         }
-        if (name === 'fleet.heartbeat') return { ok: true, mode: 'fast', seq: options.heartbeatSeq?.() ?? 0 }
+        if (name === 'fleet.heartbeat') return { ok: true, mode: 'fast', seq: options.heartbeatSeq?.() ?? servedSeq, ...(options.heartbeatRun ? { run: options.heartbeatRun() } : {}) }
         if (name === 'fleet.retry') return { ok: (input as { id?: string } | undefined)?.id === 'env-a' }
         throw Object.assign(new Error('nope'), { code: 'unknown_method' })
       },
@@ -217,6 +220,59 @@ describe('createFleetBinding', () => {
     fake.post(update(3, 21_000, {}, { run: 'run-2', machines: [machineState('env-a', 77)] }))
     assert.equal(readyView(binding.current()).machines[0]!.cpu.percent, 77)
     assert.equal(fake.snapshotCount(), 2)
+  })
+
+  // KOS in a browser sends a panel no posts: the heartbeat's answer is all it hears of a restart.
+  test('a restarted worker is noticed from the heartbeat alone, whatever its seq', async () => {
+    for (const seq of [2, 40, 41]) {
+      let run = 'run-1'
+      const fake = fakeOrca({
+        snapshots: [snapshot(40, 10_000), snapshot(seq, 20_000, undefined, { run: 'run-2' })],
+        heartbeatSeq: () => (run === 'run-1' ? 40 : seq),
+        heartbeatRun: () => run
+      })
+      const { binding } = bind(fake)
+      await binding.ready
+      binding._heartbeat()
+      await flush()
+      assert.equal(fake.snapshotCount(), 1, 'the same run, nothing missed')
+      run = 'run-2'
+      binding._heartbeat()
+      await flush()
+      assert.equal(fake.snapshotCount(), 2, `the new run at seq ${seq}`)
+      assert.equal(readyView(binding.current()).generatedAt, 20_000)
+      binding._heartbeat()
+      await flush()
+      assert.equal(fake.snapshotCount(), 2, 'and once is enough')
+    }
+  })
+
+  test('an older worker, whose heartbeat names no run, is taken as restarted when its seq went back', async () => {
+    let workerSeq = 40
+    const fake = fakeOrca({ snapshots: [snapshot(40, 10_000), snapshot(2, 20_000, undefined, { run: 'run-2' })], heartbeatSeq: () => workerSeq })
+    const { binding } = bind(fake)
+    await binding.ready
+    binding._heartbeat()
+    await flush()
+    assert.equal(fake.snapshotCount(), 1)
+    workerSeq = 2
+    binding._heartbeat()
+    await flush()
+    assert.equal(fake.snapshotCount(), 2)
+    assert.equal(readyView(binding.current()).seq, 2)
+    binding._heartbeat()
+    await flush()
+    assert.equal(fake.snapshotCount(), 2)
+  })
+
+  test('a post that overtakes the answer to a heartbeat is not taken for a restart', async () => {
+    const fake = fakeOrca({ snapshots: [snapshot(3, 10_000)], heartbeatSeq: () => 3 })
+    const { binding } = bind(fake)
+    await binding.ready
+    binding._heartbeat()
+    fake.post(update(4, 11_000))
+    await flush()
+    assert.equal(fake.snapshotCount(), 1)
   })
 
   test('history rewritten further back than a post repeats (a back-fill) re-fetches once', async () => {

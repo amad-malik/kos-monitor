@@ -116,8 +116,9 @@ test('answers fleet.snapshot and fleet.heartbeat, and a heartbeat turns on fast 
   assert.equal(snap.thresholds.ramUsedBusy, 90, "and RAM in use's, which the memory chart bands")
   assert.equal(snap.cli.version, '9.9.9', 'and the version, for the foot of the panel')
   await t.settle()
-  const beat = (await t.mounted.request('fleet.heartbeat')) as { ok: boolean; mode: string }
+  const beat = (await t.mounted.request('fleet.heartbeat')) as { ok: boolean; mode: string; run?: string }
   assert.deepEqual([beat.ok, beat.mode], [true, 'fast'])
+  assert.deepEqual([beat.run, snap.run], ['cafe01', 'cafe01'], 'both say which run they are from, so a panel notices a restart')
   const machines = t.monitor().poller.entries().map((e) => e.state.id)
   assert.deepEqual(machines, ['local', 'env-a'])
   assert.deepEqual(t.mounted.refusals, [])
